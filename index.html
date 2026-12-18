@@ -8,304 +8,311 @@
 <link rel="icon" href="img/icon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Lexend:wght@400;700&family=Titan+One&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;700&display=swap" rel="stylesheet">
 <style>
-/* Layout idea: a kitchen counter. Navy shell, sky-blue counter, a tipped can of beans as the mark,
-   warm bean brown and mustard yellow as accents next to the Carolina and sky blue school colors. */
+/* Design idea: the whole app is typeset like a Nutrition Facts panel. One family (Libre Franklin, the open Franklin Gothic
+   that nutrition labels are built on), black 10px bars on top of each panel, hairline rules between rows, square-ish corners,
+   white paper on a cool counter grey, and Carolina blue only for what is active, selected or in progress. */
 @font-face{font-family:"Libre Franklin";src:url(fonts/libre-franklin-latin-400-normal.woff2) format("woff2");font-weight:400;font-style:normal;font-display:block}
 @font-face{font-family:"Libre Franklin";src:url(fonts/libre-franklin-latin-400-italic.woff2) format("woff2");font-weight:400;font-style:italic;font-display:block}
+@font-face{font-family:"Libre Franklin";src:url(fonts/libre-franklin-latin-500-normal.woff2) format("woff2");font-weight:500;font-style:normal;font-display:block}
 @font-face{font-family:"Libre Franklin";src:url(fonts/libre-franklin-latin-700-normal.woff2) format("woff2");font-weight:700;font-style:normal;font-display:block}
 @font-face{font-family:"Libre Franklin";src:url(fonts/libre-franklin-latin-900-normal.woff2) format("woff2");font-weight:900;font-style:normal;font-display:block}
 :root{
-  --ink:#12263f; --ink2:#3d5370; --paper:#eef6fc; --card:#fff; --line:#c9dcec;
-  --carolina:#4b9cd3; --carolina-d:#2f77a8; --sky:#bfe1f7; --mustard:#f7c531; --bean:#b5523b; --pinto:#e2b57c;
-  --good:#1f8a4c; --goodbg:#dff5e6; --warn:#a86a00; --warnbg:#fff3d1; --bad:#c93a3a; --badbg:#fde4e1;
-  --low:#2f77a8; --lowbg:#dcefff; --high:#c25a00; --highbg:#ffe6cf;
-  --display:"Titan One","Arial Black",system-ui,sans-serif;
-  --body:"Atkinson Hyperlegible","Verdana",system-ui,sans-serif;
-  --fs:clamp(16px,.35vw + 12px,19px); color-scheme:light;
+  --ink:#000; --ink2:#4f5d6b; --paper:#fff; --counter:#eef3f7; --line:#d3dce4; --field:#b7c3ce;
+  --carolina:#4b9cd3; --carolina-d:#1f6fa8; --tint:#e4f1fa;
+  --good:#1e7f4f; --goodbg:#e3f4ea; --warn:#9a5a00; --warnbg:#fff4d9; --bad:#c2372f; --badbg:#fdeceb;
+  --low:#1f6fa8; --lowbg:#dcefff; --high:#b85400; --highbg:#ffe6cf;
+  --font:"Libre Franklin","Helvetica Neue",Helvetica,Arial,sans-serif;
+  --fs:clamp(16px,.3vw + 12.5px,18.5px); color-scheme:light;
 }
-html.sz1{--fs:clamp(18px,.35vw + 14px,21px)} html.sz2{--fs:clamp(21px,.35vw + 17px,24px)}
-html.dys{--body:"Lexend","Verdana",sans-serif;--display:"Lexend","Verdana",sans-serif}
-html.dys body{letter-spacing:.03em;word-spacing:.08em;line-height:1.7}
-html.dys h1,html.dys h2,html.dys h3,html.dys .btn,html.dys .brand b{font-weight:700}
-html.hc{--ink:#000;--ink2:#1a1a1a;--paper:#fff;--card:#fff;--line:#000;--carolina:#005a9c;--carolina-d:#003e6b;--sky:#fff;--good:#006b2d;--bad:#a80000;--warn:#7a4a00;--goodbg:#fff;--badbg:#fff;--warnbg:#fff}
-html.hc .card,html.hc .ing,html.hc .btn,html.hc .badge,html.hc .chip,html.hc .panel{border-color:#000!important;border-width:3px!important}
-html.cb{--good:#1f5fa8;--goodbg:#dcecff;--bad:#c25a00;--badbg:#ffe6cf;--warn:#6b4ea0;--warnbg:#efe7ff}
+html.sz1{--fs:clamp(18px,.3vw + 14.5px,20.5px)} html.sz2{--fs:clamp(21px,.3vw + 17.5px,23.5px)}
+html.dys{--font:"Lexend","Verdana",sans-serif}
+html.dys body{letter-spacing:.03em;word-spacing:.08em;line-height:1.75}
+html.hc{--ink2:#1a1a1a;--counter:#fff;--line:#000;--field:#000;--carolina:#005a9c;--carolina-d:#003e6b;--tint:#fff;--good:#006b2d;--bad:#a80000;--warn:#6b4000;--goodbg:#fff;--badbg:#fff;--warnbg:#fff}
+html.hc .card,html.hc .badge,html.hc .chip,html.hc .food,html.hc .inp,html.hc .qty,html.hc .unit,html.hc .grams input{border-color:#000!important;border-style:solid!important;border-width:2px!important}
+html.cb{--good:#1f5fa8;--goodbg:#dcecff;--bad:#b85400;--badbg:#ffe6cf;--warn:#5b3f94;--warnbg:#efe9ff}
 *{box-sizing:border-box}
+[hidden]{display:none!important}
+p{text-wrap:pretty}
 html,body{margin:0}
-body{background:var(--paper);color:var(--ink);font:var(--fs)/1.5 var(--body);overflow-x:hidden}
-h1,h2,h3{font-family:var(--display);font-weight:400;line-height:1.12;margin:0;letter-spacing:.01em;text-wrap:balance}
+body{background:var(--counter);color:var(--ink);font:400 var(--fs)/1.55 var(--font);overflow-x:hidden;-webkit-font-smoothing:antialiased;font-feature-settings:"tnum" 0}
+h1,h2,h3{font-family:var(--font);font-weight:900;line-height:1.08;margin:0;letter-spacing:-.015em;text-wrap:balance}
 button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer}
-:focus-visible{outline:4px solid #ff8a00;outline-offset:3px;border-radius:6px}
+:focus-visible{outline:3px solid var(--carolina);outline-offset:2px;border-radius:4px}
 .sr{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
 svg{display:block}
 img{max-width:100%}
+b,strong{font-weight:700}
 
 /* ---------- top bar ---------- */
-#bar{position:sticky;top:0;z-index:30;background:var(--ink);color:#fff;display:flex;align-items:center;gap:12px;padding:8px 18px;flex-wrap:wrap}
-html.hc #bar{background:#000}
-.brand{display:flex;align-items:center;gap:10px;background:none;border:0;color:#fff;padding:2px 6px;text-align:left}
-.brand .mark{width:62px;height:50px;margin:-6px 0;transition:transform .3s;flex:none}
+#bar{position:sticky;top:0;z-index:30;background:var(--paper);color:var(--ink);display:flex;align-items:center;gap:14px;padding:8px 22px;border-bottom:1.5px solid var(--ink)}
+.brand{display:flex;align-items:center;gap:10px;background:none;border:0;color:inherit;padding:2px 0;text-align:left}
+.brand .mark{width:56px;height:44px;flex:none;transition:transform .3s}
 .brand .mark svg{width:100%;height:100%}
-.brand:hover .mark{transform:rotate(-6deg) scale(1.08)}
-.brand b{font-family:var(--display);font-weight:400;font-size:1.45rem;letter-spacing:.02em;display:block;line-height:1}
-.brand b i{font-style:normal;color:var(--mustard)}
-.brand small{display:block;font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;color:var(--sky);font-weight:700;margin-top:3px}
+.brand:hover .mark{transform:rotate(-6deg)}
+.brand b{font-weight:900;font-size:1.3rem;letter-spacing:-.02em;display:block;line-height:1}
+.brand small{display:block;font-size:.78rem;font-weight:500;color:var(--ink2);margin-top:3px}
 #bar .sp{flex:1}
-.pill{background:#1e3a5c;border-radius:99px;padding:5px 14px;font-size:.85rem;display:flex;align-items:center;gap:8px;white-space:nowrap}
-.pill b{color:var(--mustard);font-variant-numeric:tabular-nums}
-.ib{background:#1e3a5c;border:2px solid transparent;color:#fff;border-radius:12px;padding:7px 12px;display:flex;align-items:center;gap:7px;font-size:.9rem;font-weight:700}
-.ib:hover{border-color:var(--sky)} .ib svg{width:20px;height:20px}
+.pill{font-size:.85rem;color:var(--ink2);white-space:nowrap}
+.pill b{color:var(--ink);font-weight:900;font-variant-numeric:tabular-nums}
+.ib{background:var(--paper);border:1.5px solid var(--ink);color:var(--ink);border-radius:8px;padding:7px 12px;display:flex;align-items:center;gap:7px;font-size:.9rem;font-weight:700}
+.ib:hover{background:var(--tint)} .ib svg{width:20px;height:20px}
 
-/* ---------- buttons, cards, inputs ---------- */
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:var(--carolina);color:#fff;border:3px solid var(--ink);border-radius:14px;padding:10px 20px;font-family:var(--display);font-size:1.05rem;letter-spacing:.03em;box-shadow:0 4px 0 var(--ink);transition:transform .12s,box-shadow .12s;text-decoration:none;line-height:1.15}
-.btn:hover{transform:translateY(-2px);box-shadow:0 6px 0 var(--ink)}
-.btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
-.btn:disabled{opacity:.55;cursor:wait;transform:none}
-.btn svg{width:22px;height:22px;flex:none}
-.btn.big{font-size:1.35rem;padding:13px 28px;border-radius:18px}
-.btn.yellow{background:var(--mustard);color:var(--ink)}
-.btn.bean{background:var(--bean)}
-.btn.white{background:#fff;color:var(--ink)}
-.btn.sm{font-size:.9rem;padding:6px 12px;border-radius:11px;box-shadow:0 3px 0 var(--ink);border-width:2px}
+/* ---------- buttons, panels, inputs ---------- */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:var(--ink);color:#fff;border:1.5px solid var(--ink);border-radius:8px;padding:10px 18px;font-weight:700;font-size:.95rem;line-height:1.2;text-decoration:none;transition:background .15s,border-color .15s,transform .1s}
+.btn:hover{background:var(--carolina-d);border-color:var(--carolina-d)}
+.btn:active{transform:translateY(1px)}
+.btn:disabled{opacity:.5;cursor:wait}
+.btn svg{width:20px;height:20px;flex:none}
+.btn.big{font-size:1.08rem;padding:13px 26px;font-weight:900;letter-spacing:-.005em}
+.btn.white{background:var(--paper);color:var(--ink)}
+.btn.white:hover{background:var(--tint);border-color:var(--ink)}
+.btn.sm{font-size:.88rem;padding:7px 12px}
 .btn.sm svg{width:18px;height:18px}
-.card{background:var(--card);border:3px solid var(--ink);border-radius:22px;padding:18px 20px;box-shadow:0 6px 0 var(--ink);position:relative}
-.card+.card{margin-top:22px}
-.stephead{display:flex;align-items:center;gap:12px;margin-bottom:12px;flex-wrap:wrap}
-.stephead .num{flex:none;width:44px;height:44px;border-radius:50%;background:var(--mustard);border:3px solid var(--ink);display:flex;align-items:center;justify-content:center;font-family:var(--display);font-size:1.35rem}
-.stephead.done .num{background:var(--good);color:#fff}
-.stephead h2{font-size:1.5rem;flex:1;min-width:180px}
-.stephead p{flex-basis:100%;margin:0;color:var(--ink2)}
-.field{display:flex;flex-direction:column;gap:4px;flex:1;min-width:200px}
-.field label,.lbl{font-weight:700;font-size:.92rem}
-.inp{width:100%;border:3px solid var(--ink);border-radius:12px;padding:9px 12px;background:#fffbe9}
-.inp:focus{background:#fff}
-textarea.inp{min-height:240px;resize:vertical;line-height:1.55;font-family:var(--body)}
-.row{display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end}
-.tips{display:flex;flex-wrap:wrap;gap:8px 16px;margin:10px 0 14px;font-size:.88rem;color:var(--ink2)}
+.card{background:var(--paper);border:1.5px solid var(--ink);border-top:10px solid var(--ink);border-radius:4px;padding:20px 24px 24px;position:relative}
+.card+.card{margin-top:24px}
+.stephead{display:flex;align-items:center;gap:12px;margin-bottom:14px;flex-wrap:wrap}
+.stephead .num{flex:none;width:38px;height:38px;border-radius:50%;background:var(--ink);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:1.15rem;font-variant-numeric:tabular-nums}
+.stephead.done .num{background:var(--carolina);color:var(--ink)}
+.stephead h2{font-size:1.65rem;flex:1;min-width:180px}
+.stephead p{flex-basis:100%;margin:2px 0 0;color:var(--ink2);max-width:72ch}
+.field{display:flex;flex-direction:column;gap:5px;flex:1;min-width:200px}
+.field label,.lbl{font-weight:700;font-size:.9rem}
+.inp{width:100%;border:1.5px solid var(--field);border-radius:8px;padding:10px 12px;background:var(--paper);transition:border-color .15s,box-shadow .15s}
+.inp:focus,.qty:focus,.unit:focus,.grams input:focus,.stepper input:focus{outline:none;border-color:var(--carolina-d);box-shadow:0 0 0 3px rgba(75,156,211,.35)}
+textarea.inp{min-height:230px;resize:vertical;line-height:1.6;display:block}
+.row{display:flex;gap:14px;flex-wrap:wrap;align-items:flex-end}
+.tips{display:flex;flex-wrap:wrap;gap:6px 20px;margin:10px 0 16px;font-size:.86rem;color:var(--ink2)}
 .tips span{display:flex;align-items:center;gap:6px}
-.tips svg{width:18px;height:18px;flex:none;color:var(--carolina)}
+.tips svg{width:17px;height:17px;flex:none;color:var(--carolina-d)}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
-.chip{background:#fff;border:2px solid var(--ink);border-radius:99px;padding:6px 14px;font-weight:700;font-size:.9rem;display:inline-flex;align-items:center;gap:7px;box-shadow:0 3px 0 var(--ink);transition:transform .12s}
-.chip:hover{transform:translateY(-2px);background:#f1f8fe}
-.chip svg{width:20px;height:20px}
+.chip{background:var(--paper);border:1.5px solid var(--ink);border-radius:999px;padding:5px 13px;font-weight:500;font-size:.88rem;display:inline-flex;align-items:center;gap:7px;transition:background .15s}
+.chip:hover{background:var(--tint)}
+.chip svg{width:18px;height:18px}
 .chip[aria-pressed=true]{background:var(--ink);color:#fff}
 .note{font-size:.86rem;color:var(--ink2)}
-.speak{display:none;background:#fff;border:2px solid var(--carolina);color:var(--carolina-d);border-radius:10px;padding:4px 10px;font-size:.82rem;font-weight:700;align-items:center;gap:6px}
-.speak svg{width:16px;height:16px}
+.speak{display:none;background:var(--paper);border:1.5px solid var(--carolina-d);color:var(--carolina-d);border-radius:999px;padding:3px 11px;font-size:.8rem;font-weight:700;align-items:center;gap:6px}
+.speak svg{width:15px;height:15px}
 html.read .speak{display:inline-flex}
 
 /* ---------- layout ---------- */
-main{max-width:1680px;margin:0 auto;padding:18px 20px 30px}
-.hero{display:flex;gap:22px;align-items:center;flex-wrap:wrap;background:linear-gradient(135deg,var(--carolina),#77b9e3);border:3px solid var(--ink);border-radius:26px;padding:18px 24px;color:#fff;box-shadow:0 6px 0 var(--ink);margin-bottom:22px;position:relative;overflow:hidden}
-.hero::after{content:"";position:absolute;inset:auto -40px -60px auto;width:260px;height:260px;border-radius:50%;background:rgba(255,255,255,.12)}
-.hero .art{width:150px;flex:none;position:relative;z-index:1}
-.hero .txt{flex:1;min-width:260px;position:relative;z-index:1}
-.hero h1{font-size:clamp(1.9rem,3.4vw,3rem);text-shadow:0 4px 0 var(--ink)}
-.hero h1 small{display:block;font-family:var(--body);font-weight:700;font-size:.95rem;letter-spacing:.12em;text-transform:uppercase;text-shadow:none;color:var(--ink);margin-bottom:6px}
-.hero p{margin:8px 0 0;max-width:62ch;font-size:1.02rem}
-.track{display:flex;gap:8px;flex-wrap:wrap;position:relative;z-index:1;margin-top:12px}
-.track span{display:flex;align-items:center;gap:7px;background:rgba(18,38,63,.55);border-radius:99px;padding:5px 12px 5px 6px;font-weight:700;font-size:.86rem}
-.track span i{width:24px;height:24px;border-radius:50%;background:#fff;color:var(--ink);font-style:normal;display:flex;align-items:center;justify-content:center;font-size:.8rem;font-weight:700}
-.track span.on{background:var(--ink)} .track span.on i{background:var(--mustard)}
-.track span.ok i{background:#7be08f}
-.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(340px,440px);gap:24px;align-items:start}
-.side{position:sticky;top:84px;max-height:calc(100vh - 96px);overflow:auto;padding:0 6px 10px;margin:0 -6px;scrollbar-width:thin}
-@media(max-width:1060px){.grid{grid-template-columns:1fr}.side{position:static;max-height:none;overflow:visible}}
+main{max-width:1640px;margin:0 auto;padding:26px 24px 34px}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(340px,440px);gap:10px 26px;align-items:end;margin-bottom:26px}
+.hero .txt{min-width:0}
+.hero h1{font-size:clamp(2.2rem,4.2vw,3.9rem);letter-spacing:-.03em;line-height:.98;max-width:15ch}
+.hero p{margin:14px 0 0;max-width:62ch;color:var(--ink2);font-size:1.02rem}
+.hero .art{width:170px;justify-self:center;margin-bottom:6px}
+.track{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}
+.track span{display:flex;align-items:center;gap:8px;border:1.5px solid var(--ink);background:var(--paper);border-radius:999px;padding:4px 14px 4px 4px;font-weight:700;font-size:.86rem}
+.track span i{width:24px;height:24px;border-radius:50%;background:var(--ink);color:#fff;font-style:normal;display:flex;align-items:center;justify-content:center;font-size:.78rem;font-weight:900}
+.track span.on{background:var(--ink);color:#fff} .track span.on i{background:#fff;color:var(--ink)}
+.track span.ok i{background:var(--carolina);color:var(--ink)}
+.track span.ok i svg{color:var(--ink)}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(340px,440px);gap:26px;align-items:start}
+.side{position:sticky;top:78px;max-height:calc(100vh - 90px);overflow:auto;padding:0 2px 10px;scrollbar-width:thin}
+@media(max-width:1060px){.hero{grid-template-columns:minmax(0,1fr) auto}.grid{grid-template-columns:1fr}.side{position:static;max-height:none;overflow:visible}}
 
-/* ---------- ingredient list ---------- */
+/* ---------- ingredient list (rows ruled like a label) ---------- */
 .counts{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px}
-.cnt{display:inline-flex;align-items:center;gap:6px;border-radius:99px;padding:4px 12px;font-weight:700;font-size:.88rem;border:2px solid}
-.cnt svg{width:18px;height:18px}
-.cnt.ok{color:var(--good);background:var(--goodbg)} .cnt.check{color:var(--warn);background:var(--warnbg)} .cnt.bad{color:var(--bad);background:var(--badbg)} .cnt.zero{color:var(--ink2);background:#eef2f6}
-.empty{border:3px dashed var(--line);border-radius:18px;padding:22px;text-align:center;color:var(--ink2)}
-.empty svg{width:90px;margin:0 auto 6px}
-.ings{display:flex;flex-direction:column;gap:12px}
-.ing{border:3px solid var(--ink);border-radius:16px;background:#fff;padding:10px 12px 10px 10px;display:grid;grid-template-columns:40px minmax(0,1fr);gap:4px 10px;animation:dealin .35s both}
-.ing.check{background:var(--warnbg)} .ing.bad{background:var(--badbg)} .ing.zero{background:#f3f6f9}
-.ing .st{grid-row:span 3;width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;border:2px solid var(--ink);background:var(--good);color:#fff;margin-top:2px}
-.ing.check .st{background:var(--mustard);color:var(--ink)} .ing.bad .st{background:var(--bad)} .ing.zero .st{background:#9bb1c7}
-.ing .st svg{width:22px;height:22px}
+.cnt{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:3px 11px;font-weight:700;font-size:.84rem}
+.cnt svg{width:16px;height:16px}
+.cnt.ok{color:var(--good);background:var(--goodbg)} .cnt.check{color:var(--warn);background:var(--warnbg)} .cnt.bad{color:var(--bad);background:var(--badbg)} .cnt.zero{color:var(--ink2);background:var(--counter)}
+.empty{border:1.5px dashed var(--field);border-radius:6px;padding:26px;text-align:center;color:var(--ink2)}
+.empty svg{width:96px;margin:0 auto 8px}
+.ings{display:flex;flex-direction:column;border-top:5px solid var(--ink)}
+.ing{border-bottom:1px solid var(--ink);padding:12px 8px 12px 10px;display:grid;grid-template-columns:34px minmax(0,1fr);gap:5px 10px;animation:dealin .3s both;box-shadow:inset 4px 0 0 transparent}
+.ing.check{background:var(--warnbg);box-shadow:inset 4px 0 0 var(--warn)} .ing.bad{background:var(--badbg);box-shadow:inset 4px 0 0 var(--bad)} .ing.zero{background:#f6f8fa}
+.ing .st{grid-row:span 3;width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--good);color:#fff;margin-top:1px}
+.ing.check .st{background:var(--warn)} .ing.bad .st{background:var(--bad)} .ing.zero .st{background:#9aa7b4}
+.ing .st svg{width:17px;height:17px}
 .ing .orig{font-size:.86rem;color:var(--ink2);display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .ing .orig q{quotes:none;font-style:italic}
-.ing .main{display:grid;grid-template-columns:4.6em minmax(6em,11em) minmax(0,1fr) auto 38px 38px;gap:8px;align-items:center}
+.ing .main{display:grid;grid-template-columns:4.4em minmax(6em,11em) minmax(0,1fr) auto 36px 36px;gap:8px;align-items:center}
 .ing .main .unit{width:100%}
-.qty{width:4.6em;text-align:center;border:2px solid var(--ink);border-radius:10px;padding:6px 4px;background:#fff;font-weight:700}
-.unit{border:2px solid var(--ink);border-radius:10px;padding:6px 6px;background:#fff;max-width:14em;font-weight:700}
-.food{min-width:0;display:flex;align-items:center;gap:8px;text-align:left;background:#f1f8fe;border:2px solid var(--ink);border-radius:10px;padding:6px 10px;font-weight:700;line-height:1.25}
-.food:hover{background:#dff0fc}
-.food .nm{flex:1}
+.qty{width:100%;text-align:center;border:1.5px solid var(--field);border-radius:8px;padding:7px 4px;background:var(--paper);font-weight:700;font-variant-numeric:tabular-nums}
+.unit{border:1.5px solid var(--field);border-radius:8px;padding:7px 6px;background:var(--paper);max-width:14em;font-weight:500}
+.food{min-width:0;display:flex;align-items:center;gap:8px;text-align:left;background:var(--paper);border:1.5px solid var(--field);border-radius:8px;padding:6px 10px;font-weight:700;line-height:1.25;transition:border-color .15s,background .15s}
+.food:hover{border-color:var(--carolina-d);background:var(--tint)}
+.food .nm{flex:1;min-width:0}
 .food svg{width:18px;height:18px;flex:none;color:var(--carolina-d)}
-.food small{display:block;font-weight:400;font-size:.76rem;color:var(--ink2)}
+.food small{display:block;font-weight:400;font-size:.76rem;color:var(--ink2);margin-top:2px}
 .grams{display:flex;align-items:center;gap:4px;font-weight:700}
-.grams input{width:5.2em;text-align:right;border:2px solid var(--ink);border-radius:10px;padding:6px 6px;background:#fff;font-weight:700}
-.iconbtn{background:#fff;border:2px solid var(--ink);border-radius:10px;width:38px;height:38px;display:flex;align-items:center;justify-content:center;flex:none}
-.iconbtn svg{width:20px;height:20px}
-.iconbtn:hover{background:#f1f8fe}
-.iconbtn[aria-expanded=true]{background:var(--ink);color:#fff}
-.msg{font-size:.88rem;font-weight:700;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-.ing.check .msg{color:#6b4500} html.cb .ing.check .msg{color:var(--warn)} .ing.bad .msg{color:var(--bad)}
-.det{display:none;font-size:.88rem;background:#f6fafd;border:2px dashed var(--line);border-radius:12px;padding:8px 12px;margin-top:4px}
+.grams input{width:5.2em;text-align:right;border:1.5px solid var(--field);border-radius:8px;padding:7px 6px;background:var(--paper);font-weight:700;font-variant-numeric:tabular-nums}
+.iconbtn{background:var(--paper);border:1.5px solid var(--field);border-radius:8px;width:36px;height:36px;display:flex;align-items:center;justify-content:center;flex:none;color:var(--ink)}
+.iconbtn svg{width:19px;height:19px}
+.iconbtn:hover{border-color:var(--ink);background:var(--tint)}
+.iconbtn[aria-expanded=true]{background:var(--ink);border-color:var(--ink);color:#fff}
+.msg{font-size:.88rem;font-weight:500;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.ing.check .msg{color:#5c3800} html.cb .ing.check .msg{color:var(--warn)} .ing.bad .msg{color:var(--bad)}
+.det{display:none;font-size:.88rem;border-top:1px dashed var(--field);padding:8px 2px 2px;margin-top:4px}
 .det.on{display:block}
-.det .mini{display:flex;flex-wrap:wrap;gap:6px 14px;margin:4px 0}
+.det .mini{display:flex;flex-wrap:wrap;gap:4px 16px;margin:2px 0 4px}
 .det .mini b{font-variant-numeric:tabular-nums}
-.tog-in{display:inline-flex;align-items:center;gap:8px;font-weight:700;margin-top:4px;cursor:pointer}
-.tog-in input{width:20px;height:20px;accent-color:var(--carolina-d)}
-.addrow{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.det .src-line{display:flex;flex-wrap:wrap;gap:2px 16px;color:var(--ink2);margin-top:6px}
+.tog-in{display:inline-flex;align-items:center;gap:8px;font-weight:500;margin-top:4px;cursor:pointer}
+.tog-in input{width:18px;height:18px;accent-color:var(--carolina-d)}
+.addrow{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
 
 /* ---------- serve ---------- */
-.serve{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:16px}
-.stepper{display:flex;align-items:center;gap:8px}
-.stepper button{width:44px;height:44px;border-radius:12px;border:3px solid var(--ink);background:var(--sky);font-family:var(--display);font-size:1.4rem;line-height:1;box-shadow:0 3px 0 var(--ink)}
-.stepper input{width:5em;text-align:center;font-family:var(--display);font-size:1.5rem;border:3px solid var(--ink);border-radius:12px;padding:4px;background:#fffbe9}
-.weigh{background:#f1f8fe;border:2px solid var(--line);border-radius:14px;padding:10px 14px}
-.math{font-size:.95rem;background:var(--ink);color:#fff;border-radius:14px;padding:10px 14px;margin-top:12px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
-.math b{color:var(--mustard);font-variant-numeric:tabular-nums}
-.math svg{width:28px;height:28px;flex:none}
+.serve{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:18px}
+.stepper{display:flex;align-items:center;gap:6px}
+.stepper button{width:42px;height:42px;border-radius:8px;border:1.5px solid var(--ink);background:var(--paper);font-weight:900;font-size:1.3rem;line-height:1}
+.stepper button:hover{background:var(--tint)}
+.stepper input{width:4.6em;text-align:center;font-weight:900;font-size:1.45rem;border:1.5px solid var(--field);border-radius:8px;padding:3px;background:var(--paper);font-variant-numeric:tabular-nums}
+.weigh{border-top:1px solid var(--line);padding-top:14px}
+.math{font-size:.95rem;background:var(--tint);border-left:6px solid var(--carolina);border-radius:2px;padding:12px 16px;margin-top:16px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.math b{font-weight:900;font-variant-numeric:tabular-nums}
+.math svg{width:26px;height:26px;flex:none;color:var(--carolina-d)}
 
 /* ---------- label panel ---------- */
-.lblcard{padding:14px}
-.lblhead{display:flex;align-items:center;gap:10px;margin-bottom:10px;flex-wrap:wrap}
-.lblhead h2{font-size:1.3rem;flex:1}
-.lblwrap{position:relative;width:100%;max-width:390px;margin:0 auto;background:#fff;border-radius:6px}
+.lblcard{padding:16px 18px 20px}
+.lblhead{display:flex;align-items:center;gap:10px;margin-bottom:14px;flex-wrap:wrap}
+.lblhead h2{font-size:1.4rem;flex:1}
+.lblwrap{position:relative;width:100%;max-width:390px;margin:0 auto;background:#fff}
 .lblwrap canvas{display:block;width:100%;height:auto}
-.hot{position:absolute;left:0;right:0;background:transparent;border:0;padding:0;border-radius:3px}
-.hot:hover{background:rgba(75,156,211,.14)}
-.hot:focus-visible{outline:3px solid #ff8a00;outline-offset:0}
-.lblnote{font-size:.85rem;color:var(--ink2);text-align:center;margin:8px 0 0;display:flex;align-items:center;justify-content:center;gap:6px}
-.lblnote svg{width:18px;height:18px}
-.warnbox{display:flex;gap:10px;align-items:flex-start;background:var(--warnbg);border:2px solid var(--warn);border-radius:12px;padding:8px 12px;font-size:.88rem;font-weight:700;margin:10px 0 0;color:#5a3a00}
+.hot{position:absolute;left:0;right:0;background:transparent;border:0;padding:0;border-radius:2px}
+.hot:hover{background:rgba(75,156,211,.16)}
+.hot:focus-visible{outline:3px solid var(--carolina);outline-offset:0}
+.lblnote{font-size:.85rem;color:var(--ink2);text-align:center;margin:10px 0 0;display:flex;align-items:center;justify-content:center;gap:6px}
+.lblnote svg{width:17px;height:17px}
+.warnbox{display:flex;gap:10px;align-items:flex-start;background:var(--warnbg);border-left:6px solid var(--warn);border-radius:2px;padding:9px 12px;font-size:.86rem;font-weight:500;margin:12px 0 0;color:#4a2e00}
 html.cb .warnbox{color:var(--warn)}
-.warnbox svg{width:22px;height:22px;flex:none}
-.dl{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
-.dl .btn{font-size:.92rem;padding:9px 10px}
+.warnbox svg{width:20px;height:20px;flex:none;color:var(--warn)}
+.dl{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:16px;padding-top:16px;border-top:1px solid var(--line)}
+.dl .btn{font-size:.9rem;padding:9px 10px}
 .dl .btn.wide{grid-column:1/-1}
-.blank-label{min-height:320px;border:3px dashed var(--line);border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:var(--ink2);padding:20px;gap:10px}
+.blank-label{min-height:320px;border:1.5px dashed var(--field);border-radius:4px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:var(--ink2);padding:20px;gap:10px}
 .blank-label svg{width:120px}
+.blank-label b{color:var(--ink)}
 
-/* ---------- detective ---------- */
-.detective{position:fixed;z-index:50;bottom:14px;left:20px;width:min(760px,calc(100vw - 40px));max-height:min(54vh,580px);overflow:auto;padding:14px 18px;margin:0!important;transform:translateY(130%);visibility:hidden;transition:transform .3s,visibility 0s .3s;box-shadow:0 6px 0 var(--ink),0 18px 40px rgba(18,38,63,.35)}
+/* ---------- label detective (floating sheet) ---------- */
+.detective{position:fixed;z-index:50;bottom:16px;left:20px;width:min(760px,calc(100vw - 40px));max-height:min(54vh,580px);overflow:auto;padding:16px 20px 18px;margin:0!important;transform:translateY(130%);visibility:hidden;transition:transform .3s,visibility 0s .3s;box-shadow:0 22px 50px rgba(15,30,45,.28)}
 .detective.on{transform:none;visibility:visible;transition:transform .3s}
 .detective .x{position:absolute;top:10px;right:10px}
-.detective h3{font-size:1.2rem;display:flex;align-items:center;gap:10px;padding-right:46px}
-.detective h3 svg{width:30px;height:30px;flex:none}
-.steps{list-style:none;padding:0;margin:10px 0;display:flex;flex-direction:column;gap:8px}
-.steps li{display:grid;grid-template-columns:28px 1fr;gap:8px;align-items:start;font-size:.93rem}
-.steps li i{width:26px;height:26px;border-radius:50%;background:var(--sky);border:2px solid var(--ink);display:flex;align-items:center;justify-content:center;font-style:normal;font-weight:700;font-size:.8rem}
-.steps b{font-variant-numeric:tabular-nums}
-.verdict{border-radius:12px;padding:8px 12px;font-weight:700;font-size:.92rem;margin:8px 0}
-.verdict.low{background:var(--lowbg);color:#0d4a78} .verdict.high{background:var(--highbg);color:#7a3600} .verdict.mid{background:#eef2f6}
-.bars{display:flex;flex-direction:column;gap:6px;margin-top:6px}
-.bar{display:grid;grid-template-columns:minmax(0,1fr) 64px;gap:8px;align-items:center;font-size:.84rem}
-.bar .t{position:relative;background:#eaf2f9;border-radius:8px;overflow:hidden;min-height:28px;display:flex;align-items:center;padding:0 8px}
-.bar .t i{position:absolute;left:0;top:0;bottom:0;background:var(--sky);border-right:3px solid var(--carolina);transform-origin:left;animation:grow .6s both}
+.detective h3{font-size:1.25rem;display:flex;align-items:center;gap:10px;padding-right:46px}
+.detective h3 svg{width:28px;height:28px;flex:none}
+.steps{list-style:none;padding:0;margin:12px 0;display:flex;flex-direction:column;border-top:1px solid var(--ink)}
+.steps li{display:grid;grid-template-columns:28px 1fr;gap:10px;align-items:start;font-size:.93rem;padding:8px 0;border-bottom:1px solid var(--line)}
+.steps li i{width:24px;height:24px;border-radius:50%;background:var(--ink);color:#fff;display:flex;align-items:center;justify-content:center;font-style:normal;font-weight:900;font-size:.76rem;margin-top:1px}
+.steps b{font-variant-numeric:tabular-nums;font-weight:900}
+.verdict{border-radius:2px;padding:9px 12px;font-weight:700;font-size:.9rem;margin:8px 0;border-left:6px solid}
+.verdict.low{background:var(--lowbg);color:#0b3f66;border-color:var(--low)} .verdict.high{background:var(--highbg);color:#6b3100;border-color:var(--high)} .verdict.mid{background:var(--counter);border-color:var(--field)}
+.bars{display:flex;flex-direction:column;gap:5px;margin-top:8px}
+.bar{display:grid;grid-template-columns:minmax(0,1fr) 54px;gap:8px;align-items:center;font-size:.84rem}
+.bar .t{position:relative;background:var(--counter);border-radius:2px;overflow:hidden;min-height:28px;display:flex;align-items:center;padding:0 9px}
+.bar .t i{position:absolute;left:0;top:0;bottom:0;background:var(--tint);border-right:3px solid var(--carolina);transform-origin:left;animation:grow .5s both}
 .bar .t span{position:relative;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.bar b{text-align:right;font-variant-numeric:tabular-nums}
+.bar b{text-align:right;font-weight:900;font-variant-numeric:tabular-nums}
 
-/* ---------- badges ---------- */
-.badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
-.badge{border:3px solid var(--ink);border-radius:18px;background:#f3f6f9;padding:10px 8px 10px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:4px;position:relative;box-shadow:0 4px 0 var(--ink);transition:transform .15s}
-.badge:hover{transform:translateY(-3px)}
-.badge .ico{width:62px;height:62px;border-radius:50%;background:#dfe6ee;border:3px solid #9bb1c7;display:flex;align-items:center;justify-content:center;filter:grayscale(1);opacity:.6}
-.badge .ico svg{width:36px;height:36px}
-.badge b{font-size:.92rem;line-height:1.15}
-.badge small{font-size:.74rem;color:var(--ink2);font-weight:700;letter-spacing:.04em;text-transform:uppercase}
-.badge .lock{position:absolute;top:8px;right:8px;width:22px;height:22px;color:#7c8fa3}
-.badge.t1{background:#fff} .badge.t1 .ico{background:var(--sky);border-color:var(--carolina);filter:none;opacity:1}
-.badge.t2{background:#fff8dc} .badge.t2 .ico{background:var(--mustard);border-color:var(--ink);filter:none;opacity:1}
-.badge.t1 small{color:var(--carolina-d)} .badge.t2 small{color:#8a5a00}
-.badge.new{animation:unlock .8s cubic-bezier(.3,1.6,.5,1)}
-.badge[aria-pressed=true]{outline:4px solid var(--carolina);outline-offset:2px}
-.claimtip{margin-top:12px;background:#f6fafd;border:2px solid var(--line);border-radius:14px;padding:10px 14px;font-size:.92rem;display:none}
-.claimtip.on{display:block;animation:dealin .3s}
-.score{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px}
-.meter{flex:1;min-width:140px;height:16px;border-radius:99px;background:#dfe6ee;border:2px solid var(--ink);overflow:hidden}
-.meter i{display:block;height:100%;background:linear-gradient(90deg,var(--carolina),var(--mustard));transition:width .6s}
+/* ---------- claim badges ---------- */
+.badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:10px}
+.badge{border:1.5px dashed var(--field);border-radius:6px;background:var(--paper);padding:12px 8px 10px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:5px;position:relative;transition:border-color .15s,background .15s}
+.badge:hover{border-color:var(--ink)}
+.badge .ico{width:56px;height:56px;border-radius:50%;background:var(--counter);display:flex;align-items:center;justify-content:center;filter:grayscale(1);opacity:.5}
+.badge .ico svg{width:34px;height:34px}
+.badge b{font-size:.9rem;line-height:1.15}
+.badge small{font-size:.76rem;color:var(--ink2);font-weight:500}
+.badge .lock{position:absolute;top:8px;right:8px;width:18px;height:18px;color:#93a1ae}
+.badge.t1{border:1.5px solid var(--carolina-d);background:var(--tint)} .badge.t1 .ico{background:#fff;filter:none;opacity:1}
+.badge.t2{border:1.5px solid var(--ink);background:var(--ink);color:#fff} .badge.t2 .ico{background:var(--carolina);filter:none;opacity:1}
+.badge.t1 small{color:var(--carolina-d);font-weight:700} .badge.t2 small{color:#bfe1f7;font-weight:700}
+.badge.new{animation:unlock .7s cubic-bezier(.3,1.5,.5,1)}
+.badge[aria-pressed=true]{outline:3px solid var(--carolina);outline-offset:2px}
+.claimtip{margin-top:14px;border-top:1px solid var(--ink);padding:12px 2px 0;font-size:.92rem;display:none}
+.claimtip.on{display:block;animation:dealin .25s}
+.score{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:14px}
+.score b{font-weight:900}
+.meter{flex:1;min-width:140px;height:10px;border-radius:99px;background:var(--counter);overflow:hidden}
+.meter i{display:block;height:100%;background:var(--carolina);transition:width .6s}
 
 /* ---------- dialog ---------- */
-dialog{border:4px solid var(--ink);border-radius:22px;padding:0;width:min(760px,94vw);height:min(720px,88vh);max-height:none;overflow:hidden;box-shadow:0 10px 0 var(--ink);color:var(--ink);background:#fff}
-dialog::backdrop{background:rgba(18,38,63,.55)}
+dialog{border:1.5px solid var(--ink);border-top:10px solid var(--ink);border-radius:4px;padding:0;width:min(760px,94vw);height:min(720px,88vh);max-height:none;overflow:hidden;box-shadow:0 24px 60px rgba(15,30,45,.3);color:var(--ink);background:var(--paper)}
+dialog::backdrop{background:rgba(10,20,30,.45)}
 .dlg{display:flex;flex-direction:column;height:100%}
-.dlg header{display:flex;align-items:center;gap:10px;padding:14px 18px;border-bottom:3px solid var(--ink);background:var(--sky)}
-.dlg header h2{flex:1;font-size:1.35rem}
-.dlg .body{padding:14px 18px 0;display:flex;flex-direction:column;flex:1;min-height:0}
-.search{display:flex;align-items:center;gap:8px;border:3px solid var(--ink);border-radius:14px;padding:4px 10px;background:#fffbe9}
-.search svg{width:22px;height:22px;flex:none}
-.search input{flex:1;border:0;background:transparent;padding:8px 4px;outline:none;font-size:1.05rem}
-.res{list-style:none;margin:12px 0 0;padding:0 6px 16px 0;display:flex;flex-direction:column;gap:6px;flex:1;min-height:0;overflow-y:auto;scrollbar-gutter:stable}
-.res li{flex:none}
-.res button{width:100%;text-align:left;background:#fff;border:2px solid var(--line);border-radius:12px;padding:8px 12px;display:grid;grid-template-columns:1fr auto;gap:2px 12px;align-items:center}
-.res button:hover,.res button:focus-visible{border-color:var(--ink);background:#f1f8fe}
-.res button.cur{border-color:var(--good);background:var(--goodbg)}
+.dlg header{display:flex;align-items:center;gap:10px;padding:14px 18px 10px}
+.dlg header h2{flex:1;font-size:1.45rem}
+.dlg .body{padding:0 18px;display:flex;flex-direction:column;flex:1;min-height:0}
+.search{display:flex;align-items:center;gap:8px;border:1.5px solid var(--field);border-radius:8px;padding:2px 12px;background:var(--paper)}
+.search:focus-within{border-color:var(--carolina-d);box-shadow:0 0 0 3px rgba(75,156,211,.35)}
+.search svg{width:20px;height:20px;flex:none;color:var(--ink2)}
+.search input{flex:1;border:0;background:transparent;padding:10px 4px;outline:none;font-size:1.05rem}
+.res{list-style:none;margin:12px 0 0;padding:0 6px 16px 0;display:flex;flex-direction:column;flex:1;min-height:0;overflow-y:auto;scrollbar-gutter:stable;border-top:1px solid var(--ink)}
+.res li{flex:none;border-bottom:1px solid var(--line)}
+.res button{width:100%;text-align:left;background:transparent;border:0;border-radius:0;padding:10px 10px;display:grid;grid-template-columns:1fr auto;gap:2px 14px;align-items:center}
+.res button:hover,.res button:focus-visible{background:var(--tint)}
+.res button.cur{background:var(--goodbg);box-shadow:inset 4px 0 0 var(--good)}
 .res b{font-weight:700;line-height:1.25}
 .res small{grid-column:1;color:var(--ink2);font-size:.78rem}
-.res em{grid-row:1/span 2;grid-column:2;font-style:normal;font-weight:700;font-size:.82rem;text-align:right;color:var(--ink2);white-space:nowrap}
-.res h4{margin:10px 0 2px;font-size:.8rem;letter-spacing:.1em;text-transform:uppercase;color:var(--ink2)}
-.src{display:inline-block;border-radius:6px;padding:0 6px;font-size:.7rem;font-weight:700;letter-spacing:.04em;background:var(--ink);color:#fff;margin-right:6px;vertical-align:1px}
-.src.f{background:var(--bean)}
+.res em{grid-row:1/span 2;grid-column:2;font-style:normal;font-weight:500;font-size:.8rem;text-align:right;color:var(--ink2);white-space:nowrap}
+.res em b{font-weight:900;color:var(--ink);font-size:.95rem;font-variant-numeric:tabular-nums}
+.res h4{margin:0;padding:12px 10px 6px;font-size:.84rem;font-weight:700;color:var(--ink2);border-bottom:1px solid var(--line)}
+.src{display:inline-block;border-radius:3px;padding:0 5px;font-size:.68rem;font-weight:700;background:var(--ink);color:#fff;margin-right:6px;vertical-align:1px}
+.src.f{background:var(--carolina-d)}
 
 /* ---------- menu ---------- */
-#menu{position:fixed;top:0;right:0;bottom:0;width:360px;max-width:92vw;background:#fff;z-index:60;border-left:4px solid var(--ink);padding:20px;transform:translateX(105%);transition:transform .25s;overflow:auto}
+#menu{position:fixed;top:0;right:0;bottom:0;width:360px;max-width:92vw;background:var(--paper);z-index:60;border-left:1.5px solid var(--ink);padding:20px;transform:translateX(105%);transition:transform .25s;overflow:auto;box-shadow:-20px 0 50px rgba(15,30,45,.18)}
 #menu.on{transform:none}
-#menu h2{font-size:1.5rem;margin-bottom:12px}
-#menu h3{font-size:1.1rem;margin:16px 0 8px}
+#menu h2{font-size:1.5rem;margin-bottom:12px;padding-bottom:10px;border-bottom:10px solid var(--ink)}
+#menu h3{font-size:1.05rem;margin:18px 0 8px}
 .mnav{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px}
-.tog{display:flex;align-items:center;gap:12px;width:100%;background:#f1f7fc;border:2px solid var(--line);border-radius:14px;padding:10px 12px;margin-bottom:10px;text-align:left}
-.tog i{flex:none;width:46px;height:26px;border-radius:20px;background:#9bb1c7;position:relative;transition:background .2s}
-.tog i::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:left .2s}
-.tog[aria-pressed=true] i{background:var(--good)} .tog[aria-pressed=true] i::after{left:23px}
-.tog b{display:block}.tog small{color:var(--ink2);font-size:.82rem}
-.about{font-size:.86rem;color:var(--ink2);background:#f6fafd;border-radius:12px;padding:10px 12px}
-.about p{margin:0 0 6px}
+.tog{display:flex;align-items:center;gap:12px;width:100%;background:var(--paper);border:0;border-bottom:1px solid var(--line);padding:10px 2px;text-align:left}
+.tog:hover{background:var(--tint)}
+.tog i{flex:none;width:44px;height:24px;border-radius:20px;background:#b7c3ce;position:relative;transition:background .2s}
+.tog i::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:left .2s}
+.tog[aria-pressed=true] i{background:var(--carolina-d)} .tog[aria-pressed=true] i::after{left:23px}
+.tog b{display:block;font-weight:700}.tog small{color:var(--ink2);font-size:.82rem}
+.about{font-size:.86rem;color:var(--ink2)}
+.about p{margin:0 0 8px}
 
 /* ---------- footer ---------- */
-#foot{background:var(--ink);color:#fff;display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:10px 22px;font-size:.88rem;margin-top:10px}
-#foot img{height:38px;width:auto;background:#fff;border-radius:10px;padding:4px 7px}
+#foot{background:var(--paper);color:var(--ink);display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:12px 24px;font-size:.86rem;margin-top:14px;border-top:10px solid var(--ink)}
+#foot img{height:40px;width:auto}
 #foot .sp{flex:1}
+#foot span:last-child{color:var(--ink2)}
 
 /* ---------- toast, fx, ruler ---------- */
-#toast{position:fixed;left:50%;bottom:24px;width:max-content;max-width:min(92vw,620px);transform:translate(-50%,160%);background:var(--ink);color:#fff;border:3px solid #fff;border-radius:16px;padding:10px 18px;font-weight:700;z-index:80;transition:transform .3s;display:flex;align-items:center;gap:10px;max-width:92vw;box-shadow:0 6px 18px rgba(0,0,0,.3)}
+#toast{position:fixed;left:50%;bottom:24px;width:max-content;max-width:min(92vw,620px);transform:translate(-50%,170%);background:var(--ink);color:#fff;border-radius:10px;padding:11px 18px;font-weight:500;z-index:80;transition:transform .3s;display:flex;align-items:center;gap:10px;box-shadow:0 12px 30px rgba(0,0,0,.25)}
 #toast.on{transform:translate(-50%,0)}
-#toast svg{width:26px;height:26px;flex:none;color:var(--mustard)}
+#toast svg{width:24px;height:24px;flex:none}
 #fx{position:fixed;inset:0;pointer-events:none;z-index:70}
 .flybean{position:fixed;z-index:75;pointer-events:none;width:22px;height:15px;left:0;top:0;animation:fly 1s cubic-bezier(.3,.6,.4,1) forwards}
-#ruler{position:fixed;left:0;right:0;height:2.6em;pointer-events:none;z-index:65;display:none;background:rgba(247,197,49,.18);border-top:3px solid rgba(18,38,63,.55);border-bottom:3px solid rgba(18,38,63,.55)}
+#ruler{position:fixed;left:0;right:0;height:2.6em;pointer-events:none;z-index:65;display:none;background:rgba(75,156,211,.14);border-top:2px solid rgba(0,0,0,.5);border-bottom:2px solid rgba(0,0,0,.5)}
 html.ruler #ruler{display:block}
 
-@keyframes dealin{from{opacity:0;transform:translateY(10px)}}
+@keyframes dealin{from{opacity:0;transform:translateY(6px)}}
 @keyframes grow{from{transform:scaleX(0)}}
-@keyframes unlock{0%{transform:scale(.6) rotate(-8deg)}60%{transform:scale(1.12) rotate(3deg)}100%{transform:none}}
-@keyframes fly{0%{transform:translate(var(--x0),var(--y0)) rotate(0)}100%{transform:translate(var(--x1),var(--y1)) rotate(var(--r));opacity:.0}}
+@keyframes unlock{0%{transform:scale(.7)}60%{transform:scale(1.08)}100%{transform:none}}
+@keyframes fly{0%{transform:translate(var(--x0),var(--y0)) rotate(0)}100%{transform:translate(var(--x1),var(--y1)) rotate(var(--r));opacity:0}}
 @keyframes wobble{0%,100%{transform:rotate(0)}25%{transform:rotate(-8deg)}75%{transform:rotate(6deg)}}
 @keyframes spin{to{transform:rotate(360deg)}}
 .wob{animation:wobble .6s 2}
-.spinner{width:22px;height:22px;border:3px solid rgba(255,255,255,.4);border-top-color:#fff;border-radius:50%;animation:spin .8s linear infinite}
+.spinner{width:20px;height:20px;border:3px solid rgba(255,255,255,.35);border-top-color:#fff;border-radius:50%;animation:spin .8s linear infinite}
 /* Motion is on for everyone unless the student turns on Calm mode in the menu.
    The device's own reduce-motion flag is not read: many school computers have it on, which froze animations in earlier apps. */
 html.calm *,html.calm *::before,html.calm *::after{animation-duration:.01s!important;animation-iteration-count:1!important;transition-duration:.01s!important}
-@media(max-width:720px){.ing .main{grid-template-columns:3.8em minmax(0,1fr) 38px 38px;grid-template-areas:"food food more del" "qty unit grams grams"}.ing .main .food{grid-area:food}.ing .main .qty{grid-area:qty}.ing .main .unit{grid-area:unit}.ing .main .grams{grid-area:grams}.ing .main .grams input{width:100%}.ing .main .b-more{grid-area:more}.ing .main .b-del{grid-area:del}.ing{grid-template-columns:26px minmax(0,1fr);align-items:center}.ing .st{grid-row:auto;width:24px;height:24px;margin:0;border-width:1.5px}.ing .st svg{width:15px;height:15px}.ing .main,.ing .msg,.ing .det{grid-column:1/-1}}
-@media(max-width:700px){#bar{flex-wrap:nowrap;padding:6px 10px;gap:8px}#bar .pill{display:none}.brand small{display:none}.brand b{font-size:1.2rem}.brand .mark{width:50px;height:40px}.ib span{display:none}.hero .art{width:100px}main{padding:12px}.card{padding:14px}.stephead h2{font-size:1.3rem}}
+@media(max-width:720px){.ing .main{grid-template-columns:3.8em minmax(0,1fr) 36px 36px;grid-template-areas:"food food more del" "qty unit grams grams"}.ing .main .food{grid-area:food}.ing .main .qty{grid-area:qty}.ing .main .unit{grid-area:unit}.ing .main .grams{grid-area:grams}.ing .main .grams input{width:100%}.ing .main .b-more{grid-area:more}.ing .main .b-del{grid-area:del}.ing{grid-template-columns:24px minmax(0,1fr);align-items:center;padding-left:8px}.ing .st{grid-row:auto;width:22px;height:22px;margin:0}.ing .st svg{width:14px;height:14px}.ing .main,.ing .msg,.ing .det{grid-column:1/-1}}
+@media(max-width:700px){#bar{padding:6px 12px;gap:8px}#bar .pill{display:none}.brand small{display:none}.brand b{font-size:1.12rem}.brand .mark{width:46px;height:36px}.ib span{display:none}.hero{grid-template-columns:1fr}.hero .art{display:none}main{padding:16px 12px 24px}.card{padding:16px 14px 18px}.stephead h2{font-size:1.35rem}}
 @media print{#bar,#foot,#menu,.side .dl,.hero{display:none}}
 </style>
 </head>
 <body>
 <header id="bar">
-  <button class="brand" id="homeBtn" aria-label="Spill the Beans, go to the top"><span class="mark" id="markSlot"></span><span><b>Spill the <i>Beans</i></b><small>Nutrition Facts label maker</small></span></button>
+  <button class="brand" id="homeBtn" aria-label="Spill the Beans, go to the top"><span class="mark" id="markSlot"></span><span><b>Spill the Beans</b><small>Nutrition Facts label maker</small></span></button>
   <span class="sp"></span>
-  <span class="pill" title="Foods in the USDA database">Pantry <b id="pantryCount">loading</b> foods</span>
+  <span class="pill"><b id="pantryCount">13,224</b> USDA foods</span>
   <button class="ib" id="menuBtn" aria-expanded="false" aria-controls="menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg><span>Menu</span></button>
 </header>
 
 <main id="top">
   <section class="hero" aria-labelledby="heroTitle">
-    <div class="art" id="heroArt" aria-hidden="true"></div>
     <div class="txt">
-      <h1 id="heroTitle"><small>Food &amp; Exercise Science</small>Paste a recipe. Spill the facts.</h1>
-      <p>Paste any ingredient list and Spill the Beans finds each food in the USDA database, figures out how many grams you used, and builds a real Nutrition Facts label. Tap any line on your label to see the math.</p>
+      <h1 id="heroTitle">Paste a recipe. Get its Nutrition Facts.</h1>
+      <p>Spill the Beans matches every ingredient to the USDA food database, works out how many grams you used, and builds a real FDA label. Tap any line on your label to see the math behind it.</p>
       <div class="track" id="track" aria-label="Your progress"></div>
     </div>
+    <div class="art" id="heroArt" aria-hidden="true"></div>
   </section>
 
   <div class="grid">
@@ -321,7 +328,7 @@ html.calm *,html.calm *::before,html.calm *::after{animation-duration:.01s!impor
         <textarea class="inp" id="recText" spellcheck="false" placeholder="2 1/4 cups all-purpose flour&#10;1 tsp baking soda&#10;1 cup (2 sticks) butter, softened&#10;3/4 cup brown sugar&#10;2 large eggs&#10;2 cups chocolate chips"></textarea>
         <div class="tips" id="tips"></div>
         <div class="row" style="align-items:center">
-          <button class="btn big bean" id="goBtn" disabled><span class="spinner" aria-hidden="true"></span><span id="goTxt">Stocking the pantry</span></button>
+          <button class="btn big" id="goBtn" disabled><span class="spinner" aria-hidden="true"></span><span id="goTxt">Stocking the pantry</span></button>
           <span class="note" id="loadNote">Loading 13,000+ USDA foods. This takes a few seconds the first time.</span>
         </div>
         <div style="margin-top:14px"><span class="lbl">No recipe handy? Try one:</span><div class="chips" id="samples" style="margin-top:6px"></div></div>
@@ -329,8 +336,8 @@ html.calm *,html.calm *::before,html.calm *::after{animation-duration:.01s!impor
 
       <!-- STEP 2 -->
       <section class="card" id="step2" aria-labelledby="s2h">
-        <div class="stephead" id="sh2"><span class="num">2</span><h2 id="s2h">Check the matches</h2><button class="speak" data-say="Step 2. Check the matches. Each ingredient was matched to a food in the USDA database. Green means it looks good. Yellow means please check it. Red means it needs your help. Tap the food name to pick a different food. Change the amount, the unit, or the grams if they are not right.">${SPK}Listen</button>
-          <p>Every line was matched to a USDA food and turned into grams. Tap a food name to switch it. Yellow lines need a quick look.</p></div>
+        <div class="stephead" id="sh2"><span class="num">2</span><h2 id="s2h">Check the matches</h2><button class="speak" data-say="Step 2. Check the matches. Each ingredient was matched to a food in the USDA database. A check mark means it looks good. A question mark means please check it. An exclamation point means it needs your help. Tap the food name to pick a different food. Change the amount, the unit, or the grams if they are not right.">${SPK}Listen</button>
+          <p>Every line was matched to a USDA food and turned into grams. Tap a food name to switch it. Lines marked with a question mark need a quick look.</p></div>
         <div class="counts" id="counts"></div>
         <div class="ings" id="ings"></div>
         <div class="addrow"><button class="btn sm white" id="addBtn">${I.plus}Add an ingredient</button><button class="btn sm white" id="confirmAll" hidden>${I.check}Everything looks right</button></div>
@@ -371,9 +378,9 @@ html.calm *,html.calm *::before,html.calm *::after{animation-duration:.01s!impor
         <p class="lblnote" id="lblNote">${I.tap}Tap any line on the label to see the math.</p>
         <div id="lblWarn"></div>
         <div class="dl">
-          <button class="btn sm yellow" id="dlLabel">${I.download}Label PNG</button>
-          <button class="btn sm white" id="cpLabel">${I.copy}Copy image</button>
-          <button class="btn sm wide" id="dlCard">${I.card}Recipe card PNG (for your portfolio)</button>
+          <button class="btn sm" id="dlLabel">${I.download}Download label</button>
+          <button class="btn sm white" id="cpLabel">${I.copy}Copy label</button>
+          <button class="btn sm white wide" id="dlCard">${I.card}Download recipe card</button>
         </div>
       </section>
     </aside>
@@ -429,7 +436,7 @@ const I = {
   list: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><circle cx="4.5" cy="6" r="1.6" fill="currentColor"/><circle cx="4.5" cy="12" r="1.6" fill="currentColor"/><circle cx="4.5" cy="18" r="1.6" fill="currentColor"/></svg>',
   scale: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h16l-2-9H6z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><circle cx="12" cy="15.5" r="2.6" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 11V5M8 5h8" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>',
   heading: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5v14M14 5v14M5 12h9M18 9l2-1.5V19" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
-  mag: '<svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="20" cy="20" r="12" fill="#bfe1f7" stroke="#12263f" stroke-width="4"/><path d="M29 29l11 11" stroke="#12263f" stroke-width="6" stroke-linecap="round"/><path d="M14 17a7 7 0 016-5" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/></svg>'
+  mag: '<svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="20" cy="20" r="12" fill="#bfe1f7" stroke="#000" stroke-width="4"/><path d="M29 29l11 11" stroke="#000" stroke-width="6" stroke-linecap="round"/><path d="M14 17a7 7 0 016-5" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/></svg>'
 };
 const SPK = I.speaker;
 // fill ${...} icon placeholders that sit in the static HTML
@@ -439,16 +446,16 @@ const SPK = I.speaker;
 })();
 
 /* ---------- artwork ---------- */
-const BEAN = (x, y, r, c, s = 1) => `<g transform="translate(${x} ${y}) rotate(${r}) scale(${s})"><path d="M-11 0c0-7 6-9 11-8 6 1 11 4 11 9 0 6-6 8-11 7-4-1-5-3-7-3s-4 1-4-5z" fill="${c}" stroke="#12263f" stroke-width="2.4"/><path d="M-5-4c2-1.6 5-1.8 7-1" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".7"/></g>`;
+const BEAN = (x, y, r, c, s = 1) => `<g transform="translate(${x} ${y}) rotate(${r}) scale(${s})"><path d="M-11 0c0-7 6-9 11-8 6 1 11 4 11 9 0 6-6 8-11 7-4-1-5-3-7-3s-4 1-4-5z" fill="${c}" stroke="#000" stroke-width="2.4"/><path d="M-5-4c2-1.6 5-1.8 7-1" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".7"/></g>`;
 function canSVG(w = 64, h = 52, extra = '') {
   return `<svg viewBox="0 0 130 104" width="${w}" height="${h}" aria-hidden="true">
   <g transform="rotate(-24 50 52)">
-    <rect x="12" y="22" width="66" height="58" rx="6" fill="#d9e2ea" stroke="#12263f" stroke-width="4"/>
-    <rect x="12" y="34" width="66" height="34" fill="#4b9cd3" stroke="#12263f" stroke-width="4"/>
-    <rect x="20" y="38" width="30" height="26" rx="2" fill="#fff" stroke="#12263f" stroke-width="2.5"/>
-    <path d="M24 44h22M24 50h14M24 55h18M24 60h10" stroke="#12263f" stroke-width="2.2" stroke-linecap="round"/>
+    <rect x="12" y="22" width="66" height="58" rx="6" fill="#d9e2ea" stroke="#000" stroke-width="4"/>
+    <rect x="12" y="34" width="66" height="34" fill="#4b9cd3" stroke="#000" stroke-width="4"/>
+    <rect x="20" y="38" width="30" height="26" rx="2" fill="#fff" stroke="#000" stroke-width="2.5"/>
+    <path d="M24 44h22M24 50h14M24 55h18M24 60h10" stroke="#000" stroke-width="2.2" stroke-linecap="round"/>
     <path d="M58 40c4 0 8 3 8 8s-4 8-8 8" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/>
-    <ellipse cx="78" cy="51" rx="7" ry="29" fill="#9fb3c5" stroke="#12263f" stroke-width="4"/>
+    <ellipse cx="78" cy="51" rx="7" ry="29" fill="#9fb3c5" stroke="#000" stroke-width="4"/>
     <ellipse cx="78" cy="51" rx="3.5" ry="23" fill="#5b3a2e"/>
   </g>
   ${BEAN(96, 70, 20, '#b5523b')}${BEAN(114, 84, -30, '#e2b57c', .9)}${BEAN(100, 92, 60, '#b5523b', .85)}${BEAN(118, 62, 70, '#e2b57c', .8)}${extra}
@@ -459,18 +466,18 @@ $('#heroArt').innerHTML = canSVG(150, 120, BEAN(88, 98, -10, '#b5523b', .8) + BE
 
 /* ---------- badge icons ---------- */
 const BI = {
-  lowcal: '<svg viewBox="0 0 40 40"><path d="M20 5c2 6 9 9 9 18a9 9 0 01-18 0c0-5 3-7 4-11 1 3 3 4 4 4-1-5 0-8 1-11z" fill="#f08a3c" stroke="#12263f" stroke-width="2.6" stroke-linejoin="round"/><path d="M20 22c2 3 4 4 4 7a4 4 0 01-8 0c0-2 2-4 4-7z" fill="#f7c531"/></svg>',
-  lowfat: '<svg viewBox="0 0 40 40"><path d="M20 5c6 9 11 14 11 20a11 11 0 01-22 0c0-6 5-11 11-20z" fill="#f7d56b" stroke="#12263f" stroke-width="2.6"/><path d="M14 25a6 6 0 004 5" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></svg>',
-  lowsat: '<svg viewBox="0 0 40 40"><rect x="7" y="12" width="26" height="17" rx="3" fill="#fff3b0" stroke="#12263f" stroke-width="2.6"/><path d="M7 18h26" stroke="#12263f" stroke-width="2"/><path d="M12 12l4-5h8l4 5" fill="none" stroke="#12263f" stroke-width="2.6" stroke-linejoin="round"/></svg>',
-  lowchol: '<svg viewBox="0 0 40 40"><path d="M20 33S6 24 6 15a7 7 0 0114-3 7 7 0 0114 3c0 9-14 18-14 18z" fill="#f2777a" stroke="#12263f" stroke-width="2.6" stroke-linejoin="round"/><path d="M12 18h5l2-4 3 8 2-4h4" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
-  lowna: '<svg viewBox="0 0 40 40"><path d="M13 15h14l-2 19H15z" fill="#fff" stroke="#12263f" stroke-width="2.6" stroke-linejoin="round"/><path d="M14 15c0-6 3-9 6-9s6 3 6 9" fill="#c9d6e2" stroke="#12263f" stroke-width="2.6"/><circle cx="18" cy="10.5" r="1.2" fill="#12263f"/><circle cx="22" cy="10.5" r="1.2" fill="#12263f"/><circle cx="20" cy="8" r="1.2" fill="#12263f"/></svg>',
-  sugarfree: '<svg viewBox="0 0 40 40"><path d="M8 15l12-7 12 7v12l-12 7-12-7z" fill="#fff" stroke="#12263f" stroke-width="2.6" stroke-linejoin="round"/><path d="M8 15l12 7 12-7M20 22v12" fill="none" stroke="#12263f" stroke-width="2.2"/><path d="M5 35L35 5" stroke="#c93a3a" stroke-width="3.2" stroke-linecap="round"/></svg>',
-  fiber: '<svg viewBox="0 0 40 40"><path d="M20 36V8" stroke="#12263f" stroke-width="2.6" stroke-linecap="round"/><g fill="#e8b84a" stroke="#12263f" stroke-width="2"><ellipse cx="15" cy="12" rx="3.2" ry="5" transform="rotate(-30 15 12)"/><ellipse cx="25" cy="12" rx="3.2" ry="5" transform="rotate(30 25 12)"/><ellipse cx="15" cy="20" rx="3.2" ry="5" transform="rotate(-30 15 20)"/><ellipse cx="25" cy="20" rx="3.2" ry="5" transform="rotate(30 25 20)"/><ellipse cx="15" cy="28" rx="3.2" ry="5" transform="rotate(-30 15 28)"/><ellipse cx="25" cy="28" rx="3.2" ry="5" transform="rotate(30 25 28)"/><ellipse cx="20" cy="6" rx="3" ry="4.5"/></g></svg>',
-  protein: '<svg viewBox="0 0 40 40"><rect x="4" y="13" width="6" height="14" rx="2" fill="#4b9cd3" stroke="#12263f" stroke-width="2.4"/><rect x="30" y="13" width="6" height="14" rx="2" fill="#4b9cd3" stroke="#12263f" stroke-width="2.4"/><rect x="9" y="16" width="4" height="8" rx="1.5" fill="#12263f"/><rect x="27" y="16" width="4" height="8" rx="1.5" fill="#12263f"/><rect x="13" y="18" width="14" height="4" fill="#9fb3c5" stroke="#12263f" stroke-width="2"/></svg>',
-  calcium: '<svg viewBox="0 0 40 40"><path d="M11 9a4 4 0 016 1l6 15a4 4 0 11-1 5 4 4 0 11-5-3L11 13a4 4 0 110-4z" fill="#fff" stroke="#12263f" stroke-width="2.6" stroke-linejoin="round"/></svg>',
-  iron: '<svg viewBox="0 0 40 40"><path d="M8 32C8 16 18 8 33 7c0 15-8 25-24 25z" fill="#4f9e45" stroke="#12263f" stroke-width="2.6" stroke-linejoin="round"/><path d="M9 31L27 13" stroke="#12263f" stroke-width="2.2" stroke-linecap="round"/><text x="25" y="30" font-family="Arial" font-weight="700" font-size="9" fill="#fff">Fe</text></svg>',
-  potassium: '<svg viewBox="0 0 40 40"><path d="M8 12c2 14 14 21 26 15-10 0-18-7-21-16z" fill="#f7d34a" stroke="#12263f" stroke-width="2.6" stroke-linejoin="round"/><path d="M8 12l-1-4" stroke="#12263f" stroke-width="3" stroke-linecap="round"/></svg>',
-  vitd: '<svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="7.5" fill="#f7c531" stroke="#12263f" stroke-width="2.6"/><g stroke="#12263f" stroke-width="2.6" stroke-linecap="round"><path d="M20 4v5M20 31v5M4 20h5M31 20h5M8.7 8.7l3.5 3.5M27.8 27.8l3.5 3.5M8.7 31.3l3.5-3.5M27.8 12.2l3.5-3.5"/></g></svg>'
+  lowcal: '<svg viewBox="0 0 40 40"><path d="M20 5c2 6 9 9 9 18a9 9 0 01-18 0c0-5 3-7 4-11 1 3 3 4 4 4-1-5 0-8 1-11z" fill="#f08a3c" stroke="#000" stroke-width="2.6" stroke-linejoin="round"/><path d="M20 22c2 3 4 4 4 7a4 4 0 01-8 0c0-2 2-4 4-7z" fill="#f7c531"/></svg>',
+  lowfat: '<svg viewBox="0 0 40 40"><path d="M20 5c6 9 11 14 11 20a11 11 0 01-22 0c0-6 5-11 11-20z" fill="#f7d56b" stroke="#000" stroke-width="2.6"/><path d="M14 25a6 6 0 004 5" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></svg>',
+  lowsat: '<svg viewBox="0 0 40 40"><rect x="7" y="12" width="26" height="17" rx="3" fill="#fff3b0" stroke="#000" stroke-width="2.6"/><path d="M7 18h26" stroke="#000" stroke-width="2"/><path d="M12 12l4-5h8l4 5" fill="none" stroke="#000" stroke-width="2.6" stroke-linejoin="round"/></svg>',
+  lowchol: '<svg viewBox="0 0 40 40"><path d="M20 33S6 24 6 15a7 7 0 0114-3 7 7 0 0114 3c0 9-14 18-14 18z" fill="#f2777a" stroke="#000" stroke-width="2.6" stroke-linejoin="round"/><path d="M12 18h5l2-4 3 8 2-4h4" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  lowna: '<svg viewBox="0 0 40 40"><path d="M13 15h14l-2 19H15z" fill="#fff" stroke="#000" stroke-width="2.6" stroke-linejoin="round"/><path d="M14 15c0-6 3-9 6-9s6 3 6 9" fill="#c9d6e2" stroke="#000" stroke-width="2.6"/><circle cx="18" cy="10.5" r="1.2" fill="#000"/><circle cx="22" cy="10.5" r="1.2" fill="#000"/><circle cx="20" cy="8" r="1.2" fill="#000"/></svg>',
+  sugarfree: '<svg viewBox="0 0 40 40"><path d="M8 15l12-7 12 7v12l-12 7-12-7z" fill="#fff" stroke="#000" stroke-width="2.6" stroke-linejoin="round"/><path d="M8 15l12 7 12-7M20 22v12" fill="none" stroke="#000" stroke-width="2.2"/><path d="M5 35L35 5" stroke="#c93a3a" stroke-width="3.2" stroke-linecap="round"/></svg>',
+  fiber: '<svg viewBox="0 0 40 40"><path d="M20 36V8" stroke="#000" stroke-width="2.6" stroke-linecap="round"/><g fill="#e8b84a" stroke="#000" stroke-width="2"><ellipse cx="15" cy="12" rx="3.2" ry="5" transform="rotate(-30 15 12)"/><ellipse cx="25" cy="12" rx="3.2" ry="5" transform="rotate(30 25 12)"/><ellipse cx="15" cy="20" rx="3.2" ry="5" transform="rotate(-30 15 20)"/><ellipse cx="25" cy="20" rx="3.2" ry="5" transform="rotate(30 25 20)"/><ellipse cx="15" cy="28" rx="3.2" ry="5" transform="rotate(-30 15 28)"/><ellipse cx="25" cy="28" rx="3.2" ry="5" transform="rotate(30 25 28)"/><ellipse cx="20" cy="6" rx="3" ry="4.5"/></g></svg>',
+  protein: '<svg viewBox="0 0 40 40"><rect x="4" y="13" width="6" height="14" rx="2" fill="#4b9cd3" stroke="#000" stroke-width="2.4"/><rect x="30" y="13" width="6" height="14" rx="2" fill="#4b9cd3" stroke="#000" stroke-width="2.4"/><rect x="9" y="16" width="4" height="8" rx="1.5" fill="#000"/><rect x="27" y="16" width="4" height="8" rx="1.5" fill="#000"/><rect x="13" y="18" width="14" height="4" fill="#9fb3c5" stroke="#000" stroke-width="2"/></svg>',
+  calcium: '<svg viewBox="0 0 40 40"><path d="M11 9a4 4 0 016 1l6 15a4 4 0 11-1 5 4 4 0 11-5-3L11 13a4 4 0 110-4z" fill="#fff" stroke="#000" stroke-width="2.6" stroke-linejoin="round"/></svg>',
+  iron: '<svg viewBox="0 0 40 40"><path d="M8 32C8 16 18 8 33 7c0 15-8 25-24 25z" fill="#4f9e45" stroke="#000" stroke-width="2.6" stroke-linejoin="round"/><path d="M9 31L27 13" stroke="#000" stroke-width="2.2" stroke-linecap="round"/><text x="25" y="30" font-family="Arial" font-weight="700" font-size="9" fill="#fff">Fe</text></svg>',
+  potassium: '<svg viewBox="0 0 40 40"><path d="M8 12c2 14 14 21 26 15-10 0-18-7-21-16z" fill="#f7d34a" stroke="#000" stroke-width="2.6" stroke-linejoin="round"/><path d="M8 12l-1-4" stroke="#000" stroke-width="3" stroke-linecap="round"/></svg>',
+  vitd: '<svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="7.5" fill="#f7c531" stroke="#000" stroke-width="2.6"/><g stroke="#000" stroke-width="2.6" stroke-linecap="round"><path d="M20 4v5M20 31v5M4 20h5M31 20h5M8.7 8.7l3.5 3.5M27.8 27.8l3.5 3.5M8.7 31.3l3.5-3.5M27.8 12.2l3.5-3.5"/></g></svg>'
 };
 
 /* ---------- state ---------- */
@@ -498,7 +505,7 @@ const SAMPLES = [
   { n: 'No-Bake Granola Bars', s: 12, d: '1 bar', t: `2 1/2 cups old-fashioned oats\n1 cup crispy rice cereal\n1/2 cup honey\n1/2 cup creamy peanut butter\n1/4 cup butter\n1 tsp vanilla extract\n1/3 cup mini chocolate chips` }
 ];
 const SAMPLE_ICONS = ['#b5523b', '#f7d34a', '#4f9e45', '#c93a3a', '#e2b57c', '#d0468b', '#c98a3c'];
-$('#samples').innerHTML = SAMPLES.map((x, i) => `<button class="chip" data-s="${i}"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8" fill="${SAMPLE_ICONS[i]}" stroke="#12263f" stroke-width="2"/></svg>${esc(x.n)}</button>`).join('');
+$('#samples').innerHTML = SAMPLES.map((x, i) => `<button class="chip" data-s="${i}"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8" fill="${SAMPLE_ICONS[i]}" stroke="#000" stroke-width="2"/></svg>${esc(x.n)}</button>`).join('');
 $('#tips').innerHTML = `<span>${I.list}One ingredient on each line</span><span>${I.scale}Keep the amounts: 2 cups, 1 tbsp, 3 large</span><span>${I.heading}Headings like "For the frosting:" are skipped</span>`;
 $('#servChips').innerHTML = ['1 cookie', '1 slice', '1 bar', '1 cup', '1/2 cup', '1 piece', '1 muffin', '1 serving'].map(x => `<button class="chip" data-d="${x}" style="font-size:.8rem;padding:3px 10px">${x}</button>`).join('');
 
@@ -606,7 +613,7 @@ function ingHTML(ing, idx, per) {
   const det = f ? `<div class="mini"><span>Whole recipe: <b>${fmt(n[0])}</b> Cal</span><span><b>${fmt(n[1], 1)}</b> g fat</span><span><b>${fmt(n[6], 1)}</b> g carbs</span><span><b>${fmt(n[9], 1)}</b> g protein</span><span><b>${fmt(n[5])}</b> mg sodium</span></div>
      <div>Per serving: <b>${fmt(n[0] / sv)}</b> Calories from this ingredient.</div>
      <label class="tog-in"><input type="checkbox" data-act="add" ${per.add ? 'checked' : ''}> Count this food's sugars as <b>Added Sugars</b></label>
-     <div class="note" style="margin-top:4px">USDA FoodData Central #${f.id} · ${f.src ? 'FNDDS (foods as eaten)' : 'SR Legacy'} · ${esc(f.cat)}${gg.from ? ` · USDA measure: ${esc(gg.from.label)} = ${fmt(gg.from.g, 1)} g for ${SB.fmtAmt(gg.from.amt)}` : ''}${per.missing.length ? ` · No USDA data for: ${per.missing.map(k => LBL[k] ? LBL[k].n : k).join(', ')} (counted as 0)` : ''}</div>` : '';
+     <div class="note src-line"><span>Source: USDA ${f.src ? 'FNDDS (foods as eaten)' : 'SR Legacy'}, food #${f.id}</span><span>Food group: ${esc(f.cat)}</span>${gg.from ? `<span>USDA measure: ${esc(SB.fmtAmt(gg.from.amt))} ${esc(gg.from.label)} = ${fmt(gg.from.g, 1)} g</span>` : ''}${per.missing.length ? `<span>No USDA data for ${per.missing.map(k => LBL[k] ? LBL[k].n : k).join(', ')}, so it counts as 0</span>` : ''}</div>` : '';
   const m = ingMsg(ing, st, gg);
   return `<div class="ing ${st}" data-uid="${ing.uid}">
     <span class="st" title="${STW[st]}">${STI[st]}<span class="sr">${STW[st]}</span></span>
@@ -668,7 +675,7 @@ $('#ings').addEventListener('click', e => {
   else if (a === 'del') { S.ings = S.ings.filter(i => i !== ing); save(); renderAll(); toast('Ingredient removed.'); }
   else if (a === 'ok') { ing.manual = true; save(); renderAll(); }
 });
-$('#confirmAll').onclick = () => { S.ings.forEach(i => { if (SB.status(i) === 'check') i.manual = true; }); save(); renderAll(); toast('Marked every yellow line as checked.'); };
+$('#confirmAll').onclick = () => { S.ings.forEach(i => { if (SB.status(i) === 'check') i.manual = true; }); save(); renderAll(); toast('Marked every question-mark line as checked.'); };
 $('#addBtn').onclick = () => { if (!ready) return; openPick(null); };
 
 /* ---------- food picker dialog ---------- */
@@ -882,7 +889,7 @@ function labelCanvas(scale, opts = {}) {
 }
 let fontsReady = false;
 async function loadFonts() {
-  try { await Promise.all(['400 12px "Libre Franklin"', 'italic 400 12px "Libre Franklin"', '700 12px "Libre Franklin"', '900 12px "Libre Franklin"'].map(f => document.fonts.load(f))); } catch (e) { }
+  try { await Promise.all(['400 12px "Libre Franklin"', '500 12px "Libre Franklin"', 'italic 400 12px "Libre Franklin"', '700 12px "Libre Franklin"', '900 12px "Libre Franklin"'].map(f => document.fonts.load(f))); } catch (e) { }
   fontsReady = true; renderLabel();
 }
 function renderLabel() {
@@ -909,7 +916,7 @@ function renderLabel() {
   });
   host.replaceChildren(wrap);
   const nb = S.ings.filter(i => SB.status(i) === 'bad').length, nc = S.ings.filter(i => SB.status(i) === 'check').length;
-  $('#lblWarn').innerHTML = nb ? `<div class="warnbox">${I.alert}<span>${nb} ingredient${nb === 1 ? ' is' : 's are'} not on the label yet. Fix the red line${nb === 1 ? '' : 's'} in Step 2.</span></div>` : nc ? `<div class="warnbox">${I.q}<span>${nc} yellow line${nc === 1 ? '' : 's'} in Step 2 could change these numbers. Check ${nc === 1 ? 'it' : 'them'} first.</span></div>` : '';
+  $('#lblWarn').innerHTML = nb ? `<div class="warnbox">${I.alert}<span>${nb} ingredient${nb === 1 ? ' is' : 's are'} not on the label yet. Fix the line${nb === 1 ? '' : 's'} marked with an exclamation point in Step 2.</span></div>` : nc ? `<div class="warnbox">${I.q}<span>${nc} line${nc === 1 ? '' : 's'} marked with a question mark in Step 2 could change these numbers. Check ${nc === 1 ? 'it' : 'them'} first.</span></div>` : '';
 }
 function labelAlt() {
   const L = R.L;
@@ -1063,7 +1070,7 @@ $('#dlLabel').onclick = async () => {
   const out = document.createElement('canvas'); out.width = c.width + pad * 2; out.height = c.height + pad * 2;
   const x = out.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, out.width, out.height); x.drawImage(c, pad, pad);
   await saveCanvas(out, `${fileBase()}-Nutrition-Label.png`);
-  S.downloaded = true; save(); renderTrack(); needsWarn(); toast('Label downloaded as a PNG.'); confetti(40);
+  S.downloaded = true; save(); renderTrack(); needsWarn(); toast('Label downloaded.'); confetti(40);
 };
 $('#cpLabel').onclick = async () => {
   if (!R) return;
@@ -1071,112 +1078,117 @@ $('#cpLabel').onclick = async () => {
     const { c } = labelCanvas(3);
     const blob = await new Promise(r => c.toBlob(r, 'image/png'));
     await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
-    toast('Copied! Paste it into Google Docs or Slides.');
-  } catch (e) { toast('Copying images is not allowed in this browser. Use Label PNG instead.'); }
+    toast('Label copied. Paste it into Google Docs or Slides.');
+  } catch (e) { toast('This browser does not allow copying images. Use Download label instead.'); }
 };
 $('#dlCard').onclick = async () => {
   if (!R) return;
   if (!($('#stuName').value || '').trim()) { toast('Type your name in Step 1 first, so your recipe card shows who made it.'); $('#stuName').scrollIntoView({ block: 'center' }); setTimeout(() => $('#stuName').focus(), 300); return; }
-  try { await Promise.all(['30px "Titan One"', '700 20px "Atkinson Hyperlegible"', '400 20px "Atkinson Hyperlegible"'].map(f => document.fonts.load(f))); } catch (e) { }
+  try { await Promise.all(['400 20px "Libre Franklin"', '500 20px "Libre Franklin"', '700 20px "Libre Franklin"', '900 20px "Libre Franklin"'].map(f => document.fonts.load(f))); } catch (e) { }
   const c = await recipeCard();
   await saveCanvas(c, `${fileBase()}-Recipe-Card.png`);
-  S.downloaded = true; save(); renderTrack(); needsWarn(); toast('Recipe card downloaded. Add it to your portfolio!'); confetti(60);
+  S.downloaded = true; save(); renderTrack(); needsWarn(); toast('Recipe card downloaded.'); confetti(60);
 };
 function loadImg(src) { return new Promise(r => { const im = new Image(); im.onload = () => r(im); im.onerror = () => r(null); im.src = src; }); }
 async function recipeCard() {
-  const W = 1700, M = 60;
+  const W = 1700, M = 64;
   const lab = labelCanvas(2);       // 600px wide
   const LW = 600, LH = lab.H * 2;
   const c = document.createElement('canvas'); const x = c.getContext('2d');
-  const DISP = '"Titan One","Arial Black",sans-serif', BODY = '"Atkinson Hyperlegible",Verdana,sans-serif';
+  const F = '"Libre Franklin","Helvetica Neue",Arial,sans-serif';
+  const INK = '#000', INK2 = '#4f5d6b', CAR = '#4b9cd3', CARD = '#1f6fa8', TINT = '#e4f1fa';
+  const font = (w, px) => { x.font = `${w} ${px}px ${F}`; };
   const ings = S.ings;
-  // measure ingredient table height
-  const tableW = W - M * 3 - LW;
-  x.font = `400 21px ${BODY}`;
+  const tableW = W - M * 2 - LW - 56;
   const wrap = (t, w) => { const out = []; let line = ''; for (const wd of String(t).split(' ')) { const t2 = line ? line + ' ' + wd : wd; if (x.measureText(t2).width > w && line) { out.push(line); line = wd; } else line = t2; } out.push(line); return out; };
-  const colA = tableW * 0.38, colB = tableW * 0.47, colC = tableW * 0.15;
-  const rowsH = ings.map(i => { x.font = `700 21px ${BODY}`; const a = wrap(i.raw, colA - 18).length; x.font = `400 19px ${BODY}`; const b = wrap(i.food ? i.food.name : 'Not matched', colB - 18).length; return Math.max(a, b) * 26 + 18; });
-  const tableH = 50 + rowsH.reduce((a, b) => a + b, 0);
+  const colA = tableW * 0.40, colB = tableW * 0.46;
+  const rowsH = ings.map(i => { font(700, 21); const a = wrap(i.raw, colA - 16).length; font(400, 19); const b = wrap(i.food ? i.food.name : 'Not matched', colB - 16).length; return Math.max(a, b) * 26 + 20; });
+  const tableH = 46 + rowsH.reduce((a, b) => a + b, 0);
   const got = R.C.filter(cc => cc.tier > 0);
-  const top = 250;
-  // 5/20 quick read
   const K = ['fat', 'sat', 'chol', 'na', 'carb', 'fiber', 'added', 'vitd', 'ca', 'fe', 'k'];
-  const hiL = K.filter(k => R.L[k].pct >= 20).map(k => `${LBL[k].n} (${R.L[k].pct}%)`);
-  const loL = K.filter(k => R.L[k].pct <= 5).map(k => `${LBL[k].n} (${R.L[k].pct}%)`);
-  x.font = `700 21px ${BODY}`;
-  const hiLines = wrap('HIGH (20% DV or more): ' + (hiL.join(', ') || 'none'), tableW - 44);
-  const loLines = wrap('LOW (5% DV or less): ' + (loL.join(', ') || 'none'), tableW - 44);
-  const box1H = 96, box2H = 70 + (hiLines.length + loLines.length) * 28;
-  const leftH = tableH + 24 + box1H + 20 + box2H;
+  const hiL = K.filter(k => R.L[k].pct >= 20).map(k => `${LBL[k].n} ${R.L[k].pct}%`);
+  const loL = K.filter(k => R.L[k].pct <= 5).map(k => `${LBL[k].n} ${R.L[k].pct}%`);
+  font(400, 21);
+  const hiLines = wrap(hiL.join(', ') || 'Nothing on this label', tableW - 200);
+  const loLines = wrap(loL.join(', ') || 'Nothing on this label', tableW - 200);
+  const box1H = 104, box2H = 76 + (hiLines.length + loLines.length) * 28 + 14;
+  const top = 330;
+  const leftH = tableH + 34 + box1H + 26 + box2H;
   const bodyH = Math.max(leftH, LH);
-  const H = top + bodyH + 60 + 170 + 110;
+  font(700, 22);
+  let pillRows = 1, px = M;
+  for (const g2 of got) { const w = x.measureText(g2.tiered ? g2.title : g2.name).width + 48; if (px + w > W - M) { pillRows++; px = M; } px += w + 12; }
+  const claimsH = 110 + pillRows * 62;
+  const H = top + bodyH + 50 + claimsH + 120;
   c.width = W; c.height = H;
-  // background
-  x.fillStyle = '#eef6fc'; x.fillRect(0, 0, W, H);
-  x.fillStyle = '#12263f'; x.fillRect(0, 0, W, 150);
+  x.fillStyle = '#fff'; x.fillRect(0, 0, W, H);
+  x.textBaseline = 'alphabetic';
+  // masthead
   const can = await loadImg('data:image/svg+xml;charset=utf-8,' + encodeURIComponent(canSVG(130, 104).replace('<svg', '<svg xmlns="http://www.w3.org/2000/svg"')));
-  if (can) x.drawImage(can, M - 10, 22, 130, 104);
-  x.fillStyle = '#fff'; x.font = `56px ${DISP}`; x.textBaseline = 'alphabetic'; x.fillText('Spill the', M + 140, 96);
-  const sw = x.measureText('Spill the ').width; x.fillStyle = '#f7c531'; x.fillText('Beans', M + 140 + sw, 96);
-  x.fillStyle = '#bfe1f7'; x.font = `700 20px ${BODY}`; x.fillText('NUTRITION FACTS RECIPE CARD', M + 142, 126);
-  x.textAlign = 'right'; x.fillStyle = '#fff'; x.font = `700 22px ${BODY}`;
-  x.fillText(new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' }), W - M, 70);
-  x.fillStyle = '#bfe1f7'; x.font = `400 20px ${BODY}`; x.fillText('Food & Exercise Science', W - M, 102); x.textAlign = 'left';
-  // title
-  x.fillStyle = '#12263f'; x.font = `48px ${DISP}`; x.fillText((S.name || $('#recName').value || 'My Recipe').slice(0, 48), M, 215);
-  x.font = `700 24px ${BODY}`; x.fillStyle = '#3d5370';
-  const meta = `Made by ${S.who || $('#stuName').value || 'a student chef'}  ·  ${R.sv} serving${R.sv === 1 ? '' : 's'}  ·  Serving size ${servingText(labelData())}`;
-  x.fillText(meta, M, 248 - 4 + 0);
-  // table card
-  const ty = top + 20;
-  x.fillStyle = '#fff'; x.strokeStyle = '#12263f'; x.lineWidth = 4; roundRect(x, M, ty, tableW, tableH, 22); x.fill(); x.stroke();
-  x.fillStyle = '#12263f'; x.font = `700 20px ${BODY}`;
-  x.fillText('YOUR INGREDIENT', M + 20, ty + 34); x.fillText('USDA FOOD MATCH', M + colA + 10, ty + 34); x.textAlign = 'right'; x.fillText('GRAMS', M + tableW - 20, ty + 34); x.textAlign = 'left';
-  let yy = ty + 50;
+  if (can) x.drawImage(can, M - 6, 36, 120, 96);
+  x.fillStyle = INK; font(900, 54); x.letterSpacing = '-1px'; x.fillText('Spill the Beans', M + 128, 94); x.letterSpacing = '0px';
+  x.fillStyle = INK2; font(500, 22); x.fillText('Nutrition Facts recipe card', M + 130, 126);
+  x.textAlign = 'right'; x.fillStyle = INK; font(700, 22);
+  x.fillText(new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' }), W - M, 94);
+  x.fillStyle = INK2; font(400, 20); x.fillText('Food & Exercise Science', W - M, 124); x.textAlign = 'left';
+  x.fillStyle = INK; x.fillRect(M, 160, W - M * 2, 12);
+  // title and meta
+  font(900, 60); x.letterSpacing = '-1.5px'; x.fillText((S.name || $('#recName').value || 'My Recipe').slice(0, 44), M, 246); x.letterSpacing = '0px';
+  x.fillStyle = INK2; font(500, 24);
+  x.fillText(`Made by ${S.who || $('#stuName').value || 'a student chef'}. ${R.sv} serving${R.sv === 1 ? '' : 's'}, ${servingText(labelData())} each.`, M, 290);
+  // ingredient table
+  const ty = top;
+  x.fillStyle = INK; font(700, 20);
+  x.fillText('Your ingredient', M, ty + 26); x.fillText('USDA food match', M + colA, ty + 26); x.textAlign = 'right'; x.fillText('Grams', M + tableW, ty + 26); x.textAlign = 'left';
+  x.fillRect(M, ty + 40, tableW, 5);
+  let yy = ty + 46;
   ings.forEach((ing, i) => {
     const hh = rowsH[i];
-    if (i % 2 === 0) { x.fillStyle = '#f1f8fe'; x.fillRect(M + 4, yy, tableW - 8, hh); }
-    x.fillStyle = '#12263f'; x.font = `700 21px ${BODY}`;
-    wrap(ing.raw, colA - 18).forEach((l, j) => x.fillText(l, M + 20, yy + 30 + j * 26));
-    x.font = `400 19px ${BODY}`; x.fillStyle = ing.food ? '#3d5370' : '#c93a3a';
-    wrap(ing.food ? ing.food.name : 'Not matched', colB - 18).forEach((l, j) => x.fillText(l, M + colA + 10, yy + 30 + j * 26));
-    x.textAlign = 'right'; x.fillStyle = '#12263f'; x.font = `700 21px ${BODY}`; const g = SB.gramsOf(ing).g; x.fillText(g ? fmt(g, g < 10 ? 1 : 0) : '0', M + tableW - 20, yy + 30); x.textAlign = 'left';
+    x.fillStyle = INK; font(700, 21);
+    wrap(ing.raw, colA - 16).forEach((l, j) => x.fillText(l, M, yy + 32 + j * 26));
+    font(400, 19); x.fillStyle = ing.food ? INK2 : '#c2372f';
+    wrap(ing.food ? ing.food.name : 'Not matched', colB - 16).forEach((l, j) => x.fillText(l, M + colA, yy + 32 + j * 26));
+    x.textAlign = 'right'; x.fillStyle = INK; font(900, 21); const g = SB.gramsOf(ing).g; x.fillText(g ? fmt(g, g < 10 ? 1 : 0) : '0', M + tableW, yy + 32); x.textAlign = 'left';
     yy += hh;
+    x.fillStyle = INK; x.fillRect(M, yy - 1, tableW, 1.5);
   });
-  // serving math box
-  let by = ty + tableH + 24;
-  x.fillStyle = '#12263f'; roundRect(x, M, by, tableW, box1H, 20); x.fill();
-  x.fillStyle = '#f7c531'; x.font = `26px ${DISP}`; x.fillText('Serving math', M + 22, by + 38);
-  x.fillStyle = '#fff'; x.font = `700 22px ${BODY}`;
-  x.fillText(`${R.finalUsed ? 'Finished recipe' : 'All ingredients'}: ${fmt(R.weight)} g  ÷  ${R.sv} serving${R.sv === 1 ? '' : 's'}  =  ${fmt(R.servG, R.servG < 10 ? 1 : 0)} g per serving`, M + 22, by + 74);
-  by += box1H + 20;
-  x.fillStyle = '#fff'; x.strokeStyle = '#12263f'; x.lineWidth = 4; roundRect(x, M, by, tableW, box2H, 20); x.fill(); x.stroke();
-  x.fillStyle = '#12263f'; x.font = `26px ${DISP}`; x.fillText('5/20 Rule check (per serving)', M + 22, by + 40);
-  x.font = `400 21px ${BODY}`; let ly2 = by + 74;
-  hiLines.forEach((l, j) => { x.fillStyle = j === 0 ? '#c25a00' : '#12263f'; x.font = `${j === 0 ? 700 : 400} 21px ${BODY}`; x.fillText(l, M + 22, ly2); ly2 += 28; });
-  loLines.forEach((l, j) => { x.fillStyle = j === 0 ? '#2f77a8' : '#12263f'; x.font = `${j === 0 ? 700 : 400} 21px ${BODY}`; x.fillText(l, M + 22, ly2); ly2 += 28; });
+  // serving math
+  let by = ty + tableH + 34;
+  x.fillStyle = TINT; x.fillRect(M, by, tableW, box1H); x.fillStyle = CAR; x.fillRect(M, by, 8, box1H);
+  x.fillStyle = INK; font(900, 26); x.fillText('Serving math', M + 28, by + 42);
+  font(500, 22);
+  x.fillText(`${R.finalUsed ? 'Finished recipe' : 'All ingredients'} ${fmt(R.weight)} g  ÷  ${R.sv} serving${R.sv === 1 ? '' : 's'}  =  ${fmt(R.servG, R.servG < 10 ? 1 : 0)} g per serving`, M + 28, by + 80);
+  // 5/20 check
+  by += box1H + 26;
+  x.fillStyle = INK; x.fillRect(M, by, tableW, 5);
+  font(900, 26); x.fillText('5/20 Rule check, per serving', M, by + 44);
+  let ly2 = by + 82;
+  const group = (name, col, lines) => { x.fillStyle = col; font(700, 21); x.fillText(name, M, ly2); x.fillStyle = INK; font(400, 21); lines.forEach(l => { x.fillText(l, M + 200, ly2); ly2 += 28; }); ly2 += 6; };
+  group('High (20% or more)', '#b85400', hiLines);
+  group('Low (5% or less)', CARD, loLines);
   // label
-  const lx = W - M - LW, ly = ty;
-  x.fillStyle = 'rgba(18,38,63,.18)'; x.fillRect(lx + 8, ly + 10, LW, LH);
-  x.drawImage(lab.c, lx, ly, LW, LH);
+  x.drawImage(lab.c, W - M - LW, ty, LW, LH);
   // claims
   let cy = ty + bodyH + 50;
-  x.fillStyle = '#12263f'; x.font = `34px ${DISP}`; x.fillText(`Label claims earned: ${got.length} of ${R.C.length}`, M, cy);
-  cy += 24; let cx = M;
-  x.font = `700 22px ${BODY}`;
-  if (!got.length) { x.fillStyle = '#3d5370'; x.fillText('No claims yet. Remix the recipe to unlock some!', M, cy + 40); }
+  x.fillStyle = INK; x.fillRect(M, cy, W - M * 2, 12);
+  font(900, 34); x.fillText(`Label claims earned: ${got.length} of ${R.C.length}`, M, cy + 62);
+  cy += 90; let cx = M;
+  font(700, 22);
+  if (!got.length) { x.fillStyle = INK2; font(500, 22); x.fillText('No claims yet. Change an ingredient and try to unlock one.', M, cy + 32); }
   for (const g2 of got) {
-    const t = g2.tiered ? g2.title : g2.name; const w = x.measureText(t).width + 44;
+    const t = g2.tiered ? g2.title : g2.name; const w = x.measureText(t).width + 48;
     if (cx + w > W - M) { cx = M; cy += 62; }
-    x.fillStyle = g2.tier === 2 ? '#f7c531' : '#bfe1f7'; x.strokeStyle = '#12263f'; x.lineWidth = 3; roundRect(x, cx, cy, w, 48, 24); x.fill(); x.stroke();
-    x.fillStyle = '#12263f'; x.fillText(t, cx + 22, cy + 32); cx += w + 14;
+    if (g2.tier === 2) { x.fillStyle = INK; roundRect(x, cx, cy, w, 48, 24); x.fill(); x.fillStyle = '#fff'; }
+    else { x.fillStyle = TINT; roundRect(x, cx, cy, w, 48, 24); x.fill(); x.strokeStyle = CARD; x.lineWidth = 2; x.stroke(); x.fillStyle = INK; }
+    x.fillText(t, cx + 24, cy + 32); cx += w + 12;
   }
   // footer
-  x.fillStyle = '#12263f'; x.fillRect(0, H - 90, W, 90);
+  x.fillStyle = INK; x.fillRect(0, H - 100, W, 10);
   const logo = location.protocol === 'file:' ? null : await loadImg('img/lc-logo.webp');
-  if (logo) { x.fillStyle = '#fff'; roundRect(x, M - 10, H - 78, 92, 66, 12); x.fill(); x.drawImage(logo, M - 2, H - 74, 76, 58); }
-  x.fillStyle = '#fff'; x.font = `700 24px ${BODY}`; x.fillText('Mr. Nicholas Rankin, Little Chute High School', M + 100, H - 38);
-  x.textAlign = 'right'; x.font = `400 18px ${BODY}`; x.fillStyle = '#bfe1f7'; x.fillText('Nutrition data: USDA FoodData Central (SR Legacy and FNDDS)', W - M, H - 38); x.textAlign = 'left';
+  let fx = M;
+  if (logo) { x.drawImage(logo, M, H - 78, 74, 56); fx = M + 92; }
+  x.fillStyle = INK; font(700, 24); x.fillText('Mr. Nicholas Rankin, Little Chute High School', fx, H - 40);
+  x.textAlign = 'right'; font(400, 18); x.fillStyle = INK2; x.fillText('Nutrition data: USDA FoodData Central (SR Legacy and FNDDS)', W - M, H - 40); x.textAlign = 'left';
   return c;
 }
 
@@ -1245,7 +1257,7 @@ function confetti(n = 90) {
     ctx.clearRect(0, 0, cv.width, cv.height);
     for (const p of P) {
       p.vy += .35; p.x += p.vx; p.y += p.vy; p.r += p.vr; p.vx *= .99;
-      ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.r); ctx.fillStyle = p.c; ctx.strokeStyle = '#12263f'; ctx.lineWidth = 1.5;
+      ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.r); ctx.fillStyle = p.c; ctx.strokeStyle = '#000'; ctx.lineWidth = 1.5;
       if (p.bean) { ctx.beginPath(); ctx.ellipse(0, 0, p.s, p.s * .65, 0, 0, 6.29); ctx.fill(); ctx.stroke(); } else ctx.fillRect(-p.s / 2, -p.s / 4, p.s, p.s / 2);
       ctx.restore();
     }
