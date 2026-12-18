@@ -1,0 +1,1263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Spill the Beans: Nutrition Facts Label Generator</title>
+<meta name="description" content="Paste a recipe, match every ingredient to the USDA food database, and build a real Nutrition Facts label you can download as a PNG.">
+<link rel="icon" href="img/icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Lexend:wght@400;700&family=Titan+One&display=swap" rel="stylesheet">
+<style>
+/* Layout idea: a kitchen counter. Navy shell, sky-blue counter, a tipped can of beans as the mark,
+   warm bean brown and mustard yellow as accents next to the Carolina and sky blue school colors. */
+@font-face{font-family:"Libre Franklin";src:url(fonts/libre-franklin-latin-400-normal.woff2) format("woff2");font-weight:400;font-style:normal;font-display:block}
+@font-face{font-family:"Libre Franklin";src:url(fonts/libre-franklin-latin-400-italic.woff2) format("woff2");font-weight:400;font-style:italic;font-display:block}
+@font-face{font-family:"Libre Franklin";src:url(fonts/libre-franklin-latin-700-normal.woff2) format("woff2");font-weight:700;font-style:normal;font-display:block}
+@font-face{font-family:"Libre Franklin";src:url(fonts/libre-franklin-latin-900-normal.woff2) format("woff2");font-weight:900;font-style:normal;font-display:block}
+:root{
+  --ink:#12263f; --ink2:#3d5370; --paper:#eef6fc; --card:#fff; --line:#c9dcec;
+  --carolina:#4b9cd3; --carolina-d:#2f77a8; --sky:#bfe1f7; --mustard:#f7c531; --bean:#b5523b; --pinto:#e2b57c;
+  --good:#1f8a4c; --goodbg:#dff5e6; --warn:#a86a00; --warnbg:#fff3d1; --bad:#c93a3a; --badbg:#fde4e1;
+  --low:#2f77a8; --lowbg:#dcefff; --high:#c25a00; --highbg:#ffe6cf;
+  --display:"Titan One","Arial Black",system-ui,sans-serif;
+  --body:"Atkinson Hyperlegible","Verdana",system-ui,sans-serif;
+  --fs:clamp(16px,.35vw + 12px,19px); color-scheme:light;
+}
+html.sz1{--fs:clamp(18px,.35vw + 14px,21px)} html.sz2{--fs:clamp(21px,.35vw + 17px,24px)}
+html.dys{--body:"Lexend","Verdana",sans-serif;--display:"Lexend","Verdana",sans-serif}
+html.dys body{letter-spacing:.03em;word-spacing:.08em;line-height:1.7}
+html.dys h1,html.dys h2,html.dys h3,html.dys .btn,html.dys .brand b{font-weight:700}
+html.hc{--ink:#000;--ink2:#1a1a1a;--paper:#fff;--card:#fff;--line:#000;--carolina:#005a9c;--carolina-d:#003e6b;--sky:#fff;--good:#006b2d;--bad:#a80000;--warn:#7a4a00;--goodbg:#fff;--badbg:#fff;--warnbg:#fff}
+html.hc .card,html.hc .ing,html.hc .btn,html.hc .badge,html.hc .chip,html.hc .panel{border-color:#000!important;border-width:3px!important}
+html.cb{--good:#1f5fa8;--goodbg:#dcecff;--bad:#c25a00;--badbg:#ffe6cf;--warn:#6b4ea0;--warnbg:#efe7ff}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--paper);color:var(--ink);font:var(--fs)/1.5 var(--body);overflow-x:hidden}
+h1,h2,h3{font-family:var(--display);font-weight:400;line-height:1.12;margin:0;letter-spacing:.01em;text-wrap:balance}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:4px solid #ff8a00;outline-offset:3px;border-radius:6px}
+.sr{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+svg{display:block}
+img{max-width:100%}
+
+/* ---------- top bar ---------- */
+#bar{position:sticky;top:0;z-index:30;background:var(--ink);color:#fff;display:flex;align-items:center;gap:12px;padding:8px 18px;flex-wrap:wrap}
+html.hc #bar{background:#000}
+.brand{display:flex;align-items:center;gap:10px;background:none;border:0;color:#fff;padding:2px 6px;text-align:left}
+.brand .mark{width:62px;height:50px;margin:-6px 0;transition:transform .3s;flex:none}
+.brand .mark svg{width:100%;height:100%}
+.brand:hover .mark{transform:rotate(-6deg) scale(1.08)}
+.brand b{font-family:var(--display);font-weight:400;font-size:1.45rem;letter-spacing:.02em;display:block;line-height:1}
+.brand b i{font-style:normal;color:var(--mustard)}
+.brand small{display:block;font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;color:var(--sky);font-weight:700;margin-top:3px}
+#bar .sp{flex:1}
+.pill{background:#1e3a5c;border-radius:99px;padding:5px 14px;font-size:.85rem;display:flex;align-items:center;gap:8px;white-space:nowrap}
+.pill b{color:var(--mustard);font-variant-numeric:tabular-nums}
+.ib{background:#1e3a5c;border:2px solid transparent;color:#fff;border-radius:12px;padding:7px 12px;display:flex;align-items:center;gap:7px;font-size:.9rem;font-weight:700}
+.ib:hover{border-color:var(--sky)} .ib svg{width:20px;height:20px}
+
+/* ---------- buttons, cards, inputs ---------- */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:var(--carolina);color:#fff;border:3px solid var(--ink);border-radius:14px;padding:10px 20px;font-family:var(--display);font-size:1.05rem;letter-spacing:.03em;box-shadow:0 4px 0 var(--ink);transition:transform .12s,box-shadow .12s;text-decoration:none;line-height:1.15}
+.btn:hover{transform:translateY(-2px);box-shadow:0 6px 0 var(--ink)}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
+.btn:disabled{opacity:.55;cursor:wait;transform:none}
+.btn svg{width:22px;height:22px;flex:none}
+.btn.big{font-size:1.35rem;padding:13px 28px;border-radius:18px}
+.btn.yellow{background:var(--mustard);color:var(--ink)}
+.btn.bean{background:var(--bean)}
+.btn.white{background:#fff;color:var(--ink)}
+.btn.sm{font-size:.9rem;padding:6px 12px;border-radius:11px;box-shadow:0 3px 0 var(--ink);border-width:2px}
+.btn.sm svg{width:18px;height:18px}
+.card{background:var(--card);border:3px solid var(--ink);border-radius:22px;padding:18px 20px;box-shadow:0 6px 0 var(--ink);position:relative}
+.card+.card{margin-top:22px}
+.stephead{display:flex;align-items:center;gap:12px;margin-bottom:12px;flex-wrap:wrap}
+.stephead .num{flex:none;width:44px;height:44px;border-radius:50%;background:var(--mustard);border:3px solid var(--ink);display:flex;align-items:center;justify-content:center;font-family:var(--display);font-size:1.35rem}
+.stephead.done .num{background:var(--good);color:#fff}
+.stephead h2{font-size:1.5rem;flex:1;min-width:180px}
+.stephead p{flex-basis:100%;margin:0;color:var(--ink2)}
+.field{display:flex;flex-direction:column;gap:4px;flex:1;min-width:200px}
+.field label,.lbl{font-weight:700;font-size:.92rem}
+.inp{width:100%;border:3px solid var(--ink);border-radius:12px;padding:9px 12px;background:#fffbe9}
+.inp:focus{background:#fff}
+textarea.inp{min-height:240px;resize:vertical;line-height:1.55;font-family:var(--body)}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end}
+.tips{display:flex;flex-wrap:wrap;gap:8px 16px;margin:10px 0 14px;font-size:.88rem;color:var(--ink2)}
+.tips span{display:flex;align-items:center;gap:6px}
+.tips svg{width:18px;height:18px;flex:none;color:var(--carolina)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{background:#fff;border:2px solid var(--ink);border-radius:99px;padding:6px 14px;font-weight:700;font-size:.9rem;display:inline-flex;align-items:center;gap:7px;box-shadow:0 3px 0 var(--ink);transition:transform .12s}
+.chip:hover{transform:translateY(-2px);background:#f1f8fe}
+.chip svg{width:20px;height:20px}
+.chip[aria-pressed=true]{background:var(--ink);color:#fff}
+.note{font-size:.86rem;color:var(--ink2)}
+.speak{display:none;background:#fff;border:2px solid var(--carolina);color:var(--carolina-d);border-radius:10px;padding:4px 10px;font-size:.82rem;font-weight:700;align-items:center;gap:6px}
+.speak svg{width:16px;height:16px}
+html.read .speak{display:inline-flex}
+
+/* ---------- layout ---------- */
+main{max-width:1680px;margin:0 auto;padding:18px 20px 30px}
+.hero{display:flex;gap:22px;align-items:center;flex-wrap:wrap;background:linear-gradient(135deg,var(--carolina),#77b9e3);border:3px solid var(--ink);border-radius:26px;padding:18px 24px;color:#fff;box-shadow:0 6px 0 var(--ink);margin-bottom:22px;position:relative;overflow:hidden}
+.hero::after{content:"";position:absolute;inset:auto -40px -60px auto;width:260px;height:260px;border-radius:50%;background:rgba(255,255,255,.12)}
+.hero .art{width:150px;flex:none;position:relative;z-index:1}
+.hero .txt{flex:1;min-width:260px;position:relative;z-index:1}
+.hero h1{font-size:clamp(1.9rem,3.4vw,3rem);text-shadow:0 4px 0 var(--ink)}
+.hero h1 small{display:block;font-family:var(--body);font-weight:700;font-size:.95rem;letter-spacing:.12em;text-transform:uppercase;text-shadow:none;color:var(--ink);margin-bottom:6px}
+.hero p{margin:8px 0 0;max-width:62ch;font-size:1.02rem}
+.track{display:flex;gap:8px;flex-wrap:wrap;position:relative;z-index:1;margin-top:12px}
+.track span{display:flex;align-items:center;gap:7px;background:rgba(18,38,63,.55);border-radius:99px;padding:5px 12px 5px 6px;font-weight:700;font-size:.86rem}
+.track span i{width:24px;height:24px;border-radius:50%;background:#fff;color:var(--ink);font-style:normal;display:flex;align-items:center;justify-content:center;font-size:.8rem;font-weight:700}
+.track span.on{background:var(--ink)} .track span.on i{background:var(--mustard)}
+.track span.ok i{background:#7be08f}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(340px,440px);gap:24px;align-items:start}
+.side{position:sticky;top:84px;max-height:calc(100vh - 96px);overflow:auto;padding:0 6px 10px;margin:0 -6px;scrollbar-width:thin}
+@media(max-width:1060px){.grid{grid-template-columns:1fr}.side{position:static;max-height:none;overflow:visible}}
+
+/* ---------- ingredient list ---------- */
+.counts{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px}
+.cnt{display:inline-flex;align-items:center;gap:6px;border-radius:99px;padding:4px 12px;font-weight:700;font-size:.88rem;border:2px solid}
+.cnt svg{width:18px;height:18px}
+.cnt.ok{color:var(--good);background:var(--goodbg)} .cnt.check{color:var(--warn);background:var(--warnbg)} .cnt.bad{color:var(--bad);background:var(--badbg)} .cnt.zero{color:var(--ink2);background:#eef2f6}
+.empty{border:3px dashed var(--line);border-radius:18px;padding:22px;text-align:center;color:var(--ink2)}
+.empty svg{width:90px;margin:0 auto 6px}
+.ings{display:flex;flex-direction:column;gap:12px}
+.ing{border:3px solid var(--ink);border-radius:16px;background:#fff;padding:10px 12px 10px 10px;display:grid;grid-template-columns:40px minmax(0,1fr);gap:4px 10px;animation:dealin .35s both}
+.ing.check{background:var(--warnbg)} .ing.bad{background:var(--badbg)} .ing.zero{background:#f3f6f9}
+.ing .st{grid-row:span 3;width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;border:2px solid var(--ink);background:var(--good);color:#fff;margin-top:2px}
+.ing.check .st{background:var(--mustard);color:var(--ink)} .ing.bad .st{background:var(--bad)} .ing.zero .st{background:#9bb1c7}
+.ing .st svg{width:22px;height:22px}
+.ing .orig{font-size:.86rem;color:var(--ink2);display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.ing .orig q{quotes:none;font-style:italic}
+.ing .main{display:grid;grid-template-columns:4.6em minmax(6em,11em) minmax(0,1fr) auto 38px 38px;gap:8px;align-items:center}
+.ing .main .unit{width:100%}
+.qty{width:4.6em;text-align:center;border:2px solid var(--ink);border-radius:10px;padding:6px 4px;background:#fff;font-weight:700}
+.unit{border:2px solid var(--ink);border-radius:10px;padding:6px 6px;background:#fff;max-width:14em;font-weight:700}
+.food{min-width:0;display:flex;align-items:center;gap:8px;text-align:left;background:#f1f8fe;border:2px solid var(--ink);border-radius:10px;padding:6px 10px;font-weight:700;line-height:1.25}
+.food:hover{background:#dff0fc}
+.food .nm{flex:1}
+.food svg{width:18px;height:18px;flex:none;color:var(--carolina-d)}
+.food small{display:block;font-weight:400;font-size:.76rem;color:var(--ink2)}
+.grams{display:flex;align-items:center;gap:4px;font-weight:700}
+.grams input{width:5.2em;text-align:right;border:2px solid var(--ink);border-radius:10px;padding:6px 6px;background:#fff;font-weight:700}
+.iconbtn{background:#fff;border:2px solid var(--ink);border-radius:10px;width:38px;height:38px;display:flex;align-items:center;justify-content:center;flex:none}
+.iconbtn svg{width:20px;height:20px}
+.iconbtn:hover{background:#f1f8fe}
+.iconbtn[aria-expanded=true]{background:var(--ink);color:#fff}
+.msg{font-size:.88rem;font-weight:700;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.ing.check .msg{color:#6b4500} html.cb .ing.check .msg{color:var(--warn)} .ing.bad .msg{color:var(--bad)}
+.det{display:none;font-size:.88rem;background:#f6fafd;border:2px dashed var(--line);border-radius:12px;padding:8px 12px;margin-top:4px}
+.det.on{display:block}
+.det .mini{display:flex;flex-wrap:wrap;gap:6px 14px;margin:4px 0}
+.det .mini b{font-variant-numeric:tabular-nums}
+.tog-in{display:inline-flex;align-items:center;gap:8px;font-weight:700;margin-top:4px;cursor:pointer}
+.tog-in input{width:20px;height:20px;accent-color:var(--carolina-d)}
+.addrow{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+
+/* ---------- serve ---------- */
+.serve{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:16px}
+.stepper{display:flex;align-items:center;gap:8px}
+.stepper button{width:44px;height:44px;border-radius:12px;border:3px solid var(--ink);background:var(--sky);font-family:var(--display);font-size:1.4rem;line-height:1;box-shadow:0 3px 0 var(--ink)}
+.stepper input{width:5em;text-align:center;font-family:var(--display);font-size:1.5rem;border:3px solid var(--ink);border-radius:12px;padding:4px;background:#fffbe9}
+.weigh{background:#f1f8fe;border:2px solid var(--line);border-radius:14px;padding:10px 14px}
+.math{font-size:.95rem;background:var(--ink);color:#fff;border-radius:14px;padding:10px 14px;margin-top:12px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.math b{color:var(--mustard);font-variant-numeric:tabular-nums}
+.math svg{width:28px;height:28px;flex:none}
+
+/* ---------- label panel ---------- */
+.lblcard{padding:14px}
+.lblhead{display:flex;align-items:center;gap:10px;margin-bottom:10px;flex-wrap:wrap}
+.lblhead h2{font-size:1.3rem;flex:1}
+.lblwrap{position:relative;width:100%;max-width:390px;margin:0 auto;background:#fff;border-radius:6px}
+.lblwrap canvas{display:block;width:100%;height:auto}
+.hot{position:absolute;left:0;right:0;background:transparent;border:0;padding:0;border-radius:3px}
+.hot:hover{background:rgba(75,156,211,.14)}
+.hot:focus-visible{outline:3px solid #ff8a00;outline-offset:0}
+.lblnote{font-size:.85rem;color:var(--ink2);text-align:center;margin:8px 0 0;display:flex;align-items:center;justify-content:center;gap:6px}
+.lblnote svg{width:18px;height:18px}
+.warnbox{display:flex;gap:10px;align-items:flex-start;background:var(--warnbg);border:2px solid var(--warn);border-radius:12px;padding:8px 12px;font-size:.88rem;font-weight:700;margin:10px 0 0;color:#5a3a00}
+html.cb .warnbox{color:var(--warn)}
+.warnbox svg{width:22px;height:22px;flex:none}
+.dl{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.dl .btn{font-size:.92rem;padding:9px 10px}
+.dl .btn.wide{grid-column:1/-1}
+.blank-label{min-height:320px;border:3px dashed var(--line);border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:var(--ink2);padding:20px;gap:10px}
+.blank-label svg{width:120px}
+
+/* ---------- detective ---------- */
+.detective{position:fixed;z-index:50;bottom:14px;left:20px;width:min(760px,calc(100vw - 40px));max-height:min(54vh,580px);overflow:auto;padding:14px 18px;margin:0!important;transform:translateY(130%);visibility:hidden;transition:transform .3s,visibility 0s .3s;box-shadow:0 6px 0 var(--ink),0 18px 40px rgba(18,38,63,.35)}
+.detective.on{transform:none;visibility:visible;transition:transform .3s}
+.detective .x{position:absolute;top:10px;right:10px}
+.detective h3{font-size:1.2rem;display:flex;align-items:center;gap:10px;padding-right:46px}
+.detective h3 svg{width:30px;height:30px;flex:none}
+.steps{list-style:none;padding:0;margin:10px 0;display:flex;flex-direction:column;gap:8px}
+.steps li{display:grid;grid-template-columns:28px 1fr;gap:8px;align-items:start;font-size:.93rem}
+.steps li i{width:26px;height:26px;border-radius:50%;background:var(--sky);border:2px solid var(--ink);display:flex;align-items:center;justify-content:center;font-style:normal;font-weight:700;font-size:.8rem}
+.steps b{font-variant-numeric:tabular-nums}
+.verdict{border-radius:12px;padding:8px 12px;font-weight:700;font-size:.92rem;margin:8px 0}
+.verdict.low{background:var(--lowbg);color:#0d4a78} .verdict.high{background:var(--highbg);color:#7a3600} .verdict.mid{background:#eef2f6}
+.bars{display:flex;flex-direction:column;gap:6px;margin-top:6px}
+.bar{display:grid;grid-template-columns:minmax(0,1fr) 64px;gap:8px;align-items:center;font-size:.84rem}
+.bar .t{position:relative;background:#eaf2f9;border-radius:8px;overflow:hidden;min-height:28px;display:flex;align-items:center;padding:0 8px}
+.bar .t i{position:absolute;left:0;top:0;bottom:0;background:var(--sky);border-right:3px solid var(--carolina);transform-origin:left;animation:grow .6s both}
+.bar .t span{position:relative;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar b{text-align:right;font-variant-numeric:tabular-nums}
+
+/* ---------- badges ---------- */
+.badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.badge{border:3px solid var(--ink);border-radius:18px;background:#f3f6f9;padding:10px 8px 10px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:4px;position:relative;box-shadow:0 4px 0 var(--ink);transition:transform .15s}
+.badge:hover{transform:translateY(-3px)}
+.badge .ico{width:62px;height:62px;border-radius:50%;background:#dfe6ee;border:3px solid #9bb1c7;display:flex;align-items:center;justify-content:center;filter:grayscale(1);opacity:.6}
+.badge .ico svg{width:36px;height:36px}
+.badge b{font-size:.92rem;line-height:1.15}
+.badge small{font-size:.74rem;color:var(--ink2);font-weight:700;letter-spacing:.04em;text-transform:uppercase}
+.badge .lock{position:absolute;top:8px;right:8px;width:22px;height:22px;color:#7c8fa3}
+.badge.t1{background:#fff} .badge.t1 .ico{background:var(--sky);border-color:var(--carolina);filter:none;opacity:1}
+.badge.t2{background:#fff8dc} .badge.t2 .ico{background:var(--mustard);border-color:var(--ink);filter:none;opacity:1}
+.badge.t1 small{color:var(--carolina-d)} .badge.t2 small{color:#8a5a00}
+.badge.new{animation:unlock .8s cubic-bezier(.3,1.6,.5,1)}
+.badge[aria-pressed=true]{outline:4px solid var(--carolina);outline-offset:2px}
+.claimtip{margin-top:12px;background:#f6fafd;border:2px solid var(--line);border-radius:14px;padding:10px 14px;font-size:.92rem;display:none}
+.claimtip.on{display:block;animation:dealin .3s}
+.score{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.meter{flex:1;min-width:140px;height:16px;border-radius:99px;background:#dfe6ee;border:2px solid var(--ink);overflow:hidden}
+.meter i{display:block;height:100%;background:linear-gradient(90deg,var(--carolina),var(--mustard));transition:width .6s}
+
+/* ---------- dialog ---------- */
+dialog{border:4px solid var(--ink);border-radius:22px;padding:0;width:min(760px,94vw);max-height:88vh;box-shadow:0 10px 0 var(--ink);color:var(--ink);background:#fff}
+dialog::backdrop{background:rgba(18,38,63,.55)}
+.dlg{display:flex;flex-direction:column;max-height:86vh}
+.dlg header{display:flex;align-items:center;gap:10px;padding:14px 18px;border-bottom:3px solid var(--ink);background:var(--sky)}
+.dlg header h2{flex:1;font-size:1.35rem}
+.dlg .body{padding:14px 18px;overflow:auto}
+.search{display:flex;align-items:center;gap:8px;border:3px solid var(--ink);border-radius:14px;padding:4px 10px;background:#fffbe9}
+.search svg{width:22px;height:22px;flex:none}
+.search input{flex:1;border:0;background:transparent;padding:8px 4px;outline:none;font-size:1.05rem}
+.res{list-style:none;margin:12px 0 0;padding:0;display:flex;flex-direction:column;gap:6px}
+.res button{width:100%;text-align:left;background:#fff;border:2px solid var(--line);border-radius:12px;padding:8px 12px;display:grid;grid-template-columns:1fr auto;gap:2px 12px;align-items:center}
+.res button:hover,.res button:focus-visible{border-color:var(--ink);background:#f1f8fe}
+.res button.cur{border-color:var(--good);background:var(--goodbg)}
+.res b{font-weight:700;line-height:1.25}
+.res small{grid-column:1;color:var(--ink2);font-size:.78rem}
+.res em{grid-row:1/span 2;grid-column:2;font-style:normal;font-weight:700;font-size:.82rem;text-align:right;color:var(--ink2);white-space:nowrap}
+.res h4{margin:10px 0 2px;font-size:.8rem;letter-spacing:.1em;text-transform:uppercase;color:var(--ink2)}
+.src{display:inline-block;border-radius:6px;padding:0 6px;font-size:.7rem;font-weight:700;letter-spacing:.04em;background:var(--ink);color:#fff;margin-right:6px;vertical-align:1px}
+.src.f{background:var(--bean)}
+
+/* ---------- menu ---------- */
+#menu{position:fixed;top:0;right:0;bottom:0;width:360px;max-width:92vw;background:#fff;z-index:60;border-left:4px solid var(--ink);padding:20px;transform:translateX(105%);transition:transform .25s;overflow:auto}
+#menu.on{transform:none}
+#menu h2{font-size:1.5rem;margin-bottom:12px}
+#menu h3{font-size:1.1rem;margin:16px 0 8px}
+.mnav{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.tog{display:flex;align-items:center;gap:12px;width:100%;background:#f1f7fc;border:2px solid var(--line);border-radius:14px;padding:10px 12px;margin-bottom:10px;text-align:left}
+.tog i{flex:none;width:46px;height:26px;border-radius:20px;background:#9bb1c7;position:relative;transition:background .2s}
+.tog i::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:left .2s}
+.tog[aria-pressed=true] i{background:var(--good)} .tog[aria-pressed=true] i::after{left:23px}
+.tog b{display:block}.tog small{color:var(--ink2);font-size:.82rem}
+.about{font-size:.86rem;color:var(--ink2);background:#f6fafd;border-radius:12px;padding:10px 12px}
+.about p{margin:0 0 6px}
+
+/* ---------- footer ---------- */
+#foot{background:var(--ink);color:#fff;display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:10px 22px;font-size:.88rem;margin-top:10px}
+#foot img{height:38px;width:auto;background:#fff;border-radius:10px;padding:4px 7px}
+#foot .sp{flex:1}
+
+/* ---------- toast, fx, ruler ---------- */
+#toast{position:fixed;left:50%;bottom:24px;width:max-content;max-width:min(92vw,620px);transform:translate(-50%,160%);background:var(--ink);color:#fff;border:3px solid #fff;border-radius:16px;padding:10px 18px;font-weight:700;z-index:80;transition:transform .3s;display:flex;align-items:center;gap:10px;max-width:92vw;box-shadow:0 6px 18px rgba(0,0,0,.3)}
+#toast.on{transform:translate(-50%,0)}
+#toast svg{width:26px;height:26px;flex:none;color:var(--mustard)}
+#fx{position:fixed;inset:0;pointer-events:none;z-index:70}
+.flybean{position:fixed;z-index:75;pointer-events:none;width:22px;height:15px;left:0;top:0;animation:fly 1s cubic-bezier(.3,.6,.4,1) forwards}
+#ruler{position:fixed;left:0;right:0;height:2.6em;pointer-events:none;z-index:65;display:none;background:rgba(247,197,49,.18);border-top:3px solid rgba(18,38,63,.55);border-bottom:3px solid rgba(18,38,63,.55)}
+html.ruler #ruler{display:block}
+
+@keyframes dealin{from{opacity:0;transform:translateY(10px)}}
+@keyframes grow{from{transform:scaleX(0)}}
+@keyframes unlock{0%{transform:scale(.6) rotate(-8deg)}60%{transform:scale(1.12) rotate(3deg)}100%{transform:none}}
+@keyframes fly{0%{transform:translate(var(--x0),var(--y0)) rotate(0)}100%{transform:translate(var(--x1),var(--y1)) rotate(var(--r));opacity:.0}}
+@keyframes wobble{0%,100%{transform:rotate(0)}25%{transform:rotate(-8deg)}75%{transform:rotate(6deg)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+.wob{animation:wobble .6s 2}
+.spinner{width:22px;height:22px;border:3px solid rgba(255,255,255,.4);border-top-color:#fff;border-radius:50%;animation:spin .8s linear infinite}
+/* Motion is on for everyone unless the student turns on Calm mode in the menu.
+   The device's own reduce-motion flag is not read: many school computers have it on, which froze animations in earlier apps. */
+html.calm *,html.calm *::before,html.calm *::after{animation-duration:.01s!important;animation-iteration-count:1!important;transition-duration:.01s!important}
+@media(max-width:720px){.ing .main{grid-template-columns:3.8em minmax(0,1fr) 38px 38px;grid-template-areas:"food food more del" "qty unit grams grams"}.ing .main .food{grid-area:food}.ing .main .qty{grid-area:qty}.ing .main .unit{grid-area:unit}.ing .main .grams{grid-area:grams}.ing .main .grams input{width:100%}.ing .main .b-more{grid-area:more}.ing .main .b-del{grid-area:del}.ing{grid-template-columns:26px minmax(0,1fr);align-items:center}.ing .st{grid-row:auto;width:24px;height:24px;margin:0;border-width:1.5px}.ing .st svg{width:15px;height:15px}.ing .main,.ing .msg,.ing .det{grid-column:1/-1}}
+@media(max-width:700px){#bar{flex-wrap:nowrap;padding:6px 10px;gap:8px}#bar .pill{display:none}.brand small{display:none}.brand b{font-size:1.2rem}.brand .mark{width:50px;height:40px}.ib span{display:none}.hero .art{width:100px}main{padding:12px}.card{padding:14px}.stephead h2{font-size:1.3rem}}
+@media print{#bar,#foot,#menu,.side .dl,.hero{display:none}}
+</style>
+</head>
+<body>
+<header id="bar">
+  <button class="brand" id="homeBtn" aria-label="Spill the Beans, go to the top"><span class="mark" id="markSlot"></span><span><b>Spill the <i>Beans</i></b><small>Nutrition Facts label maker</small></span></button>
+  <span class="sp"></span>
+  <span class="pill" title="Foods in the USDA database">Pantry <b id="pantryCount">loading</b> foods</span>
+  <button class="ib" id="menuBtn" aria-expanded="false" aria-controls="menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg><span>Menu</span></button>
+</header>
+
+<main id="top">
+  <section class="hero" aria-labelledby="heroTitle">
+    <div class="art" id="heroArt" aria-hidden="true"></div>
+    <div class="txt">
+      <h1 id="heroTitle"><small>Food &amp; Exercise Science</small>Paste a recipe. Spill the facts.</h1>
+      <p>Paste any ingredient list and Spill the Beans finds each food in the USDA database, figures out how many grams you used, and builds a real Nutrition Facts label. Tap any line on your label to see the math.</p>
+      <div class="track" id="track" aria-label="Your progress"></div>
+    </div>
+  </section>
+
+  <div class="grid">
+    <div class="steps-col">
+      <!-- STEP 1 -->
+      <section class="card" id="step1" aria-labelledby="s1h">
+        <div class="stephead" id="sh1"><span class="num">1</span><h2 id="s1h">Paste your recipe</h2><button class="speak" data-say="Step 1. Paste your recipe. Type a name for your recipe and your own name. Then paste the ingredient list, one ingredient on each line, with amounts like 2 cups or 1 tablespoon. Press Spill the Beans when you are ready.">${SPK}Listen</button></div>
+        <div class="row" style="margin-bottom:12px">
+          <div class="field"><label for="recName">Recipe name</label><input class="inp" id="recName" placeholder="Grandma's Banana Bread" maxlength="60"></div>
+          <div class="field"><label for="stuName">Your name (goes on your downloads)</label><input class="inp" id="stuName" placeholder="First and last name" maxlength="50" autocomplete="name"></div>
+        </div>
+        <label class="lbl" for="recText">Ingredient list</label>
+        <textarea class="inp" id="recText" spellcheck="false" placeholder="2 1/4 cups all-purpose flour&#10;1 tsp baking soda&#10;1 cup (2 sticks) butter, softened&#10;3/4 cup brown sugar&#10;2 large eggs&#10;2 cups chocolate chips"></textarea>
+        <div class="tips" id="tips"></div>
+        <div class="row" style="align-items:center">
+          <button class="btn big bean" id="goBtn" disabled><span class="spinner" aria-hidden="true"></span><span id="goTxt">Stocking the pantry</span></button>
+          <span class="note" id="loadNote">Loading 13,000+ USDA foods. This takes a few seconds the first time.</span>
+        </div>
+        <div style="margin-top:14px"><span class="lbl">No recipe handy? Try one:</span><div class="chips" id="samples" style="margin-top:6px"></div></div>
+      </section>
+
+      <!-- STEP 2 -->
+      <section class="card" id="step2" aria-labelledby="s2h">
+        <div class="stephead" id="sh2"><span class="num">2</span><h2 id="s2h">Check the matches</h2><button class="speak" data-say="Step 2. Check the matches. Each ingredient was matched to a food in the USDA database. Green means it looks good. Yellow means please check it. Red means it needs your help. Tap the food name to pick a different food. Change the amount, the unit, or the grams if they are not right.">${SPK}Listen</button>
+          <p>Every line was matched to a USDA food and turned into grams. Tap a food name to switch it. Yellow lines need a quick look.</p></div>
+        <div class="counts" id="counts"></div>
+        <div class="ings" id="ings"></div>
+        <div class="addrow"><button class="btn sm white" id="addBtn">${I.plus}Add an ingredient</button><button class="btn sm white" id="confirmAll" hidden>${I.check}Everything looks right</button></div>
+      </section>
+
+      <!-- STEP 3 -->
+      <section class="card" id="step3" aria-labelledby="s3h">
+        <div class="stephead" id="sh3"><span class="num">3</span><h2 id="s3h">Serve it up</h2><button class="speak" data-say="Step 3. Serve it up. Tell us how many servings the recipe makes, and what one serving is, like one cookie or one cup. If you weighed the finished food after cooking, you can type that weight too.">${SPK}Listen</button>
+          <p>A label shows the nutrients in <em>one</em> serving, so tell us how you would split up the recipe.</p></div>
+        <div class="serve">
+          <div><span class="lbl" id="servLbl">How many servings does it make?</span>
+            <div class="stepper" style="margin-top:6px" role="group" aria-labelledby="servLbl"><button id="servMinus" aria-label="One fewer serving">&minus;</button><input id="servings" inputmode="numeric" value="1" aria-label="Number of servings"><button id="servPlus" aria-label="One more serving">+</button></div></div>
+          <div class="field"><label for="servDesc">What is one serving?</label><input class="inp" id="servDesc" placeholder="1 cookie" maxlength="28"><div class="chips" id="servChips" style="margin-top:6px"></div></div>
+        </div>
+        <div class="weigh" style="margin-top:14px">
+          <label class="tog-in"><input type="checkbox" id="useFinal"> I weighed the finished recipe after cooking (optional)</label>
+          <div id="finalBox" hidden style="margin-top:8px"><div class="row" style="align-items:center"><input class="inp" id="finalW" inputmode="decimal" style="max-width:9em" aria-label="Finished weight in grams" placeholder="grams"><span>grams after cooking</span></div>
+            <p class="note" style="margin:6px 0 0">Baking and cooking let water escape as steam, so the finished food usually weighs less than the raw ingredients. The nutrients stay, so each serving gets lighter but not less nutritious.</p></div>
+        </div>
+        <div class="math" id="servMath" aria-live="polite"></div>
+      </section>
+
+      <!-- STEP 4 -->
+      <section class="card" id="step4" aria-labelledby="s4h">
+        <div class="stephead" id="sh4"><span class="num">4</span><h2 id="s4h">Unlock label claims</h2><button class="speak" data-say="Step 4. Unlock label claims. Food companies can only print words like low sodium or good source of fiber when the label numbers meet FDA rules. Your recipe unlocks a badge for every claim it earns. Tap a badge to see the rule. Remix challenge: swap or change one ingredient and try to unlock a new badge.">${SPK}Listen</button>
+          <p>Words like <b>Low Sodium</b> or <b>Good Source of Fiber</b> can only go on a package when the numbers meet FDA rules. Tap any badge to see its rule. <b>Remix challenge:</b> change one ingredient and try to unlock a new badge.</p></div>
+        <div class="score"><b id="claimCount">0 of 12 claims unlocked</b><div class="meter" aria-hidden="true"><i id="claimMeter" style="width:0"></i></div></div>
+        <div class="badges" id="badges"></div>
+        <div class="claimtip" id="claimTip" aria-live="polite"></div>
+      </section>
+    </div>
+
+    <!-- LABEL -->
+    <aside class="side" aria-label="Your Nutrition Facts label">
+      <section class="card lblcard">
+        <div class="lblhead"><h2>Your label</h2><button class="chip" id="hiBtn" aria-pressed="false" title="Color the 5/20 rule on the label">${I.ruler}5/20 Rule</button></div>
+        <div id="lblHost"></div>
+        <p class="lblnote" id="lblNote">${I.tap}Tap any line on the label to see the math.</p>
+        <div id="lblWarn"></div>
+        <div class="dl">
+          <button class="btn sm yellow" id="dlLabel">${I.download}Label PNG</button>
+          <button class="btn sm white" id="cpLabel">${I.copy}Copy image</button>
+          <button class="btn sm wide" id="dlCard">${I.card}Recipe card PNG (for your portfolio)</button>
+        </div>
+      </section>
+    </aside>
+  </div>
+</main>
+
+<footer id="foot"><img src="img/lc-logo.webp" alt="Little Chute High School logo"><span><b>Mr. Nicholas Rankin</b>, Little Chute High School</span><span class="sp"></span><span>Nutrition data: USDA FoodData Central. Your recipe saves on this device only.</span></footer>
+
+<aside id="menu" aria-hidden="true" aria-label="Menu and settings" inert></aside>
+
+<dialog id="pick" aria-labelledby="pickTitle"><div class="dlg">
+  <header><h2 id="pickTitle">Find a food</h2><button class="iconbtn" id="pickX" aria-label="Close">${I.x}</button></header>
+  <div class="body"><div class="search">${I.search}<input id="pickQ" placeholder="Search 13,000+ foods, like cheddar cheese" aria-label="Search foods" autocomplete="off"></div>
+    <p class="note" id="pickHint" style="margin:8px 0 0"></p>
+    <ul class="res" id="pickRes"></ul></div>
+</div></dialog>
+
+<section class="card detective" id="detective" aria-live="polite" aria-label="Label Detective"></section>
+<div id="toast" role="status" aria-live="polite"></div>
+<div id="ruler" aria-hidden="true"></div>
+<canvas id="fx" aria-hidden="true"></canvas>
+
+<script src="core.js"></script>
+<script>
+'use strict';
+/* =====================================================================
+   Spill the Beans: interface
+   ===================================================================== */
+const $ = (s, el = document) => el.querySelector(s), $$ = (s, el = document) => [...el.querySelectorAll(s)];
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const h = html => { const t = document.createElement('template'); t.innerHTML = html.trim(); return t.content.firstElementChild; };
+const fmt = (x, d = 0) => (Math.round(x * 10 ** d) / 10 ** d).toLocaleString('en-US', { maximumFractionDigits: d });
+
+/* ---------- icons (inline SVG, no emoji) ---------- */
+const I = {
+  check: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  q: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9.2a3 3 0 115 2.3c-1 .7-2 1.3-2 2.8" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/><circle cx="12" cy="18.2" r="1.7" fill="currentColor"/></svg>',
+  alert: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v8" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><circle cx="12" cy="18" r="1.8" fill="currentColor"/></svg>',
+  dash: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12h12" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>',
+  plus: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>',
+  x: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/></svg>',
+  trash: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4.5h6V7M6.5 7l1 13h9l1-13M10 11v6M14 11v6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  more: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  swap: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h13l-3.5-3.5M20 16H7l3.5 3.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  search: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.6"/><path d="M15.5 15.5L21 21" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/></svg>',
+  download: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 10.5l5 5 5-5M4 20h16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  copy: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2.5" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M16 5.5V5a1.5 1.5 0 00-1.5-1.5h-9A1.5 1.5 0 004 5v9a1.5 1.5 0 001.5 1.5H6" fill="none" stroke="currentColor" stroke-width="2.4"/></svg>',
+  card: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2.5" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M7 9h6M7 13h6M7 17h4" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><rect x="15" y="8" width="3" height="9" fill="currentColor"/></svg>',
+  tap: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11V5.5a1.5 1.5 0 013 0V11m0-1.5a1.5 1.5 0 013 0V12m0-1a1.5 1.5 0 013 0v4.5c0 3-2 5.5-5.5 5.5h-1c-2 0-3.2-1-4.3-2.6L4.7 14.6a1.5 1.5 0 012.3-1.9L9 15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  ruler: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="18" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="2.2"/><rect x="5" y="9" width="4" height="6" rx="1" fill="#4b9cd3"/><rect x="15" y="9" width="4" height="6" rx="1" fill="#e67e22"/></svg>',
+  speaker: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor"/><path d="M15.5 9a4 4 0 010 6M18 6.5a7.5 7.5 0 010 11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
+  lock: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2.5" fill="currentColor"/><path d="M8 10.5V8a4 4 0 018 0v2.5" fill="none" stroke="currentColor" stroke-width="2.4"/></svg>',
+  list: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><circle cx="4.5" cy="6" r="1.6" fill="currentColor"/><circle cx="4.5" cy="12" r="1.6" fill="currentColor"/><circle cx="4.5" cy="18" r="1.6" fill="currentColor"/></svg>',
+  scale: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h16l-2-9H6z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><circle cx="12" cy="15.5" r="2.6" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 11V5M8 5h8" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>',
+  heading: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5v14M14 5v14M5 12h9M18 9l2-1.5V19" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  mag: '<svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="20" cy="20" r="12" fill="#bfe1f7" stroke="#12263f" stroke-width="4"/><path d="M29 29l11 11" stroke="#12263f" stroke-width="6" stroke-linecap="round"/><path d="M14 17a7 7 0 016-5" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/></svg>'
+};
+const SPK = I.speaker;
+// fill ${...} icon placeholders that sit in the static HTML
+(function fillIcons() {
+  const walk = el => { for (const n of el.childNodes) { if (n.nodeType === 1 && !/SCRIPT|STYLE/.test(n.tagName)) { if (n.innerHTML.includes('${')) n.innerHTML = n.innerHTML.replace(/\$\{(SPK|I\.(\w+))\}/g, (m, a, b) => b ? I[b] : SPK); } } };
+  walk(document.body);
+})();
+
+/* ---------- artwork ---------- */
+const BEAN = (x, y, r, c, s = 1) => `<g transform="translate(${x} ${y}) rotate(${r}) scale(${s})"><path d="M-11 0c0-7 6-9 11-8 6 1 11 4 11 9 0 6-6 8-11 7-4-1-5-3-7-3s-4 1-4-5z" fill="${c}" stroke="#12263f" stroke-width="2.4"/><path d="M-5-4c2-1.6 5-1.8 7-1" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".7"/></g>`;
+function canSVG(w = 64, h = 52, extra = '') {
+  return `<svg viewBox="0 0 130 104" width="${w}" height="${h}" aria-hidden="true">
+  <g transform="rotate(-24 50 52)">
+    <rect x="12" y="22" width="66" height="58" rx="6" fill="#d9e2ea" stroke="#12263f" stroke-width="4"/>
+    <rect x="12" y="34" width="66" height="34" fill="#4b9cd3" stroke="#12263f" stroke-width="4"/>
+    <rect x="20" y="38" width="30" height="26" rx="2" fill="#fff" stroke="#12263f" stroke-width="2.5"/>
+    <path d="M24 44h22M24 50h14M24 55h18M24 60h10" stroke="#12263f" stroke-width="2.2" stroke-linecap="round"/>
+    <path d="M58 40c4 0 8 3 8 8s-4 8-8 8" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/>
+    <ellipse cx="78" cy="51" rx="7" ry="29" fill="#9fb3c5" stroke="#12263f" stroke-width="4"/>
+    <ellipse cx="78" cy="51" rx="3.5" ry="23" fill="#5b3a2e"/>
+  </g>
+  ${BEAN(96, 70, 20, '#b5523b')}${BEAN(114, 84, -30, '#e2b57c', .9)}${BEAN(100, 92, 60, '#b5523b', .85)}${BEAN(118, 62, 70, '#e2b57c', .8)}${extra}
+</svg>`;
+}
+$('#markSlot').outerHTML = `<span class="mark">${canSVG(62, 50)}</span>`;
+$('#heroArt').innerHTML = canSVG(150, 120, BEAN(88, 98, -10, '#b5523b', .8) + BEAN(70, 98, 30, '#e2b57c', .75));
+
+/* ---------- badge icons ---------- */
+const BI = {
+  lowcal: '<svg viewBox="0 0 40 40"><path d="M20 5c2 6 9 9 9 18a9 9 0 01-18 0c0-5 3-7 4-11 1 3 3 4 4 4-1-5 0-8 1-11z" fill="#f08a3c" stroke="#12263f" stroke-width="2.6" stroke-linejoin="round"/><path d="M20 22c2 3 4 4 4 7a4 4 0 01-8 0c0-2 2-4 4-7z" fill="#f7c531"/></svg>',
+  lowfat: '<svg viewBox="0 0 40 40"><path d="M20 5c6 9 11 14 11 20a11 11 0 01-22 0c0-6 5-11 11-20z" fill="#f7d56b" stroke="#12263f" stroke-width="2.6"/><path d="M14 25a6 6 0 004 5" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></svg>',
+  lowsat: '<svg viewBox="0 0 40 40"><rect x="7" y="12" width="26" height="17" rx="3" fill="#fff3b0" stroke="#12263f" stroke-width="2.6"/><path d="M7 18h26" stroke="#12263f" stroke-width="2"/><path d="M12 12l4-5h8l4 5" fill="none" stroke="#12263f" stroke-width="2.6" stroke-linejoin="round"/></svg>',
+  lowchol: '<svg viewBox="0 0 40 40"><path d="M20 33S6 24 6 15a7 7 0 0114-3 7 7 0 0114 3c0 9-14 18-14 18z" fill="#f2777a" stroke="#12263f" stroke-width="2.6" stroke-linejoin="round"/><path d="M12 18h5l2-4 3 8 2-4h4" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  lowna: '<svg viewBox="0 0 40 40"><path d="M13 15h14l-2 19H15z" fill="#fff" stroke="#12263f" stroke-width="2.6" stroke-linejoin="round"/><path d="M14 15c0-6 3-9 6-9s6 3 6 9" fill="#c9d6e2" stroke="#12263f" stroke-width="2.6"/><circle cx="18" cy="10.5" r="1.2" fill="#12263f"/><circle cx="22" cy="10.5" r="1.2" fill="#12263f"/><circle cx="20" cy="8" r="1.2" fill="#12263f"/></svg>',
+  sugarfree: '<svg viewBox="0 0 40 40"><path d="M8 15l12-7 12 7v12l-12 7-12-7z" fill="#fff" stroke="#12263f" stroke-width="2.6" stroke-linejoin="round"/><path d="M8 15l12 7 12-7M20 22v12" fill="none" stroke="#12263f" stroke-width="2.2"/><path d="M5 35L35 5" stroke="#c93a3a" stroke-width="3.2" stroke-linecap="round"/></svg>',
+  fiber: '<svg viewBox="0 0 40 40"><path d="M20 36V8" stroke="#12263f" stroke-width="2.6" stroke-linecap="round"/><g fill="#e8b84a" stroke="#12263f" stroke-width="2"><ellipse cx="15" cy="12" rx="3.2" ry="5" transform="rotate(-30 15 12)"/><ellipse cx="25" cy="12" rx="3.2" ry="5" transform="rotate(30 25 12)"/><ellipse cx="15" cy="20" rx="3.2" ry="5" transform="rotate(-30 15 20)"/><ellipse cx="25" cy="20" rx="3.2" ry="5" transform="rotate(30 25 20)"/><ellipse cx="15" cy="28" rx="3.2" ry="5" transform="rotate(-30 15 28)"/><ellipse cx="25" cy="28" rx="3.2" ry="5" transform="rotate(30 25 28)"/><ellipse cx="20" cy="6" rx="3" ry="4.5"/></g></svg>',
+  protein: '<svg viewBox="0 0 40 40"><rect x="4" y="13" width="6" height="14" rx="2" fill="#4b9cd3" stroke="#12263f" stroke-width="2.4"/><rect x="30" y="13" width="6" height="14" rx="2" fill="#4b9cd3" stroke="#12263f" stroke-width="2.4"/><rect x="9" y="16" width="4" height="8" rx="1.5" fill="#12263f"/><rect x="27" y="16" width="4" height="8" rx="1.5" fill="#12263f"/><rect x="13" y="18" width="14" height="4" fill="#9fb3c5" stroke="#12263f" stroke-width="2"/></svg>',
+  calcium: '<svg viewBox="0 0 40 40"><path d="M11 9a4 4 0 016 1l6 15a4 4 0 11-1 5 4 4 0 11-5-3L11 13a4 4 0 110-4z" fill="#fff" stroke="#12263f" stroke-width="2.6" stroke-linejoin="round"/></svg>',
+  iron: '<svg viewBox="0 0 40 40"><path d="M8 32C8 16 18 8 33 7c0 15-8 25-24 25z" fill="#4f9e45" stroke="#12263f" stroke-width="2.6" stroke-linejoin="round"/><path d="M9 31L27 13" stroke="#12263f" stroke-width="2.2" stroke-linecap="round"/><text x="25" y="30" font-family="Arial" font-weight="700" font-size="9" fill="#fff">Fe</text></svg>',
+  potassium: '<svg viewBox="0 0 40 40"><path d="M8 12c2 14 14 21 26 15-10 0-18-7-21-16z" fill="#f7d34a" stroke="#12263f" stroke-width="2.6" stroke-linejoin="round"/><path d="M8 12l-1-4" stroke="#12263f" stroke-width="3" stroke-linecap="round"/></svg>',
+  vitd: '<svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="7.5" fill="#f7c531" stroke="#12263f" stroke-width="2.6"/><g stroke="#12263f" stroke-width="2.6" stroke-linecap="round"><path d="M20 4v5M20 31v5M4 20h5M31 20h5M8.7 8.7l3.5 3.5M27.8 27.8l3.5 3.5M8.7 31.3l3.5-3.5M27.8 12.2l3.5-3.5"/></g></svg>'
+};
+
+/* ---------- state ---------- */
+const KEY = 'spillTheBeans.v1';
+const S = { name: '', who: '', text: '', servings: 1, servDesc: '', useFinal: false, finalW: '', ings: [], hi: false, sel: null, claimSeen: {}, downloaded: false, set: { size: 0, hc: false, dys: false, cb: false, calm: false, read: false, ruler: false } };
+let ready = false, pendingSample = null;
+function save() {
+  try {
+    const o = { ...S, ings: S.ings.map(i => ({ raw: i.raw, qty: i.qty, unit: i.unit, foodId: i.food ? i.food.id : null, addOverride: i.addOverride, manual: !!i.manual, conf: i.conf, weak: i.weak, assumedQty: i.assumedQty, how: i.how })) };
+    localStorage.setItem(KEY, JSON.stringify(o));
+  } catch (e) { }
+}
+function load() {
+  try { const o = JSON.parse(localStorage.getItem(KEY) || 'null'); if (o) { Object.assign(S, o, { set: { ...S.set, ...(o.set || {}) } }); S._saved = o.ings || []; S.ings = []; } } catch (e) { }
+}
+
+/* ---------- samples ---------- */
+const SAMPLES = [
+  { n: 'Chocolate Chip Cookies', s: 24, d: '1 cookie', t: `2 1/4 cups all-purpose flour\n1 tsp baking soda\n1 tsp salt\n1 cup (2 sticks) butter, softened\n3/4 cup granulated sugar\n3/4 cup packed brown sugar\n1 tsp vanilla extract\n2 large eggs\n2 cups semi-sweet chocolate chips\n1 cup chopped walnuts` },
+  { n: 'Banana Bread', s: 12, d: '1 slice', t: `3 ripe bananas, mashed\n1/3 cup melted butter\n1 tsp baking soda\n1 pinch salt\n3/4 cup sugar\n1 large egg, beaten\n1 tsp vanilla extract\n1 1/2 cups all-purpose flour` },
+  { n: 'Guacamole', s: 8, d: '1/2 cup', t: `3 avocados, peeled and pitted\n1 lime, juiced\n1/2 tsp salt\n1/2 cup diced onion\n3 tbsp chopped fresh cilantro\n2 roma tomatoes, diced\n1 tsp minced garlic\n1 pinch cayenne pepper` },
+  { n: 'Turkey Chili', s: 6, d: '1 1/2 cups', t: `1 tbsp olive oil\n1 lb ground turkey\n1 medium onion, chopped\n2 cloves garlic, minced\n1 green bell pepper, diced\n1 (15 oz) can black beans, drained and rinsed\n1 (15 oz) can kidney beans, drained and rinsed\n1 (14.5 oz) can diced tomatoes\n1 cup chicken broth\n2 tbsp chili powder\n1 tsp ground cumin\nsalt and pepper, to taste` },
+  { n: 'Overnight Oats', s: 1, d: '1 jar', t: `1/2 cup old-fashioned oats\n1/2 cup 2% milk\n1/4 cup plain Greek yogurt\n1 tbsp chia seeds\n1 tbsp maple syrup\n1/2 cup blueberries` },
+  { n: 'Berry Smoothie', s: 2, d: '2 cups', t: `1 cup frozen strawberries\n1 cup frozen blueberries\n1 banana\n1 cup vanilla yogurt\n1/2 cup orange juice\n1/2 cup ice` },
+  { n: 'No-Bake Granola Bars', s: 12, d: '1 bar', t: `2 1/2 cups old-fashioned oats\n1 cup crispy rice cereal\n1/2 cup honey\n1/2 cup creamy peanut butter\n1/4 cup butter\n1 tsp vanilla extract\n1/3 cup mini chocolate chips` }
+];
+const SAMPLE_ICONS = ['#b5523b', '#f7d34a', '#4f9e45', '#c93a3a', '#e2b57c', '#d0468b', '#c98a3c'];
+$('#samples').innerHTML = SAMPLES.map((x, i) => `<button class="chip" data-s="${i}"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8" fill="${SAMPLE_ICONS[i]}" stroke="#12263f" stroke-width="2"/></svg>${esc(x.n)}</button>`).join('');
+$('#tips').innerHTML = `<span>${I.list}One ingredient on each line</span><span>${I.scale}Keep the amounts: 2 cups, 1 tbsp, 3 large</span><span>${I.heading}Headings like "For the frosting:" are skipped</span>`;
+$('#servChips').innerHTML = ['1 cookie', '1 slice', '1 bar', '1 cup', '1/2 cup', '1 piece', '1 muffin', '1 serving'].map(x => `<button class="chip" data-d="${x}" style="font-size:.8rem;padding:3px 10px">${x}</button>`).join('');
+
+/* ---------- data load ---------- */
+async function boot() {
+  load(); applySet(); restoreForm(); renderAll();
+  try {
+    // loaded as a script so the app also works when index.html is opened straight from a folder
+    const raw = await new Promise((res, rej) => { const sc = document.createElement('script'); sc.src = 'data/foods.js'; sc.onload = () => window.SB_FOODS ? res(window.SB_FOODS) : rej(); sc.onerror = rej; document.head.append(sc); });
+    SB.initDB(raw);
+    ready = true;
+    $('#pantryCount').textContent = SB.db.foods.length.toLocaleString('en-US');
+    $('#goBtn').disabled = false; $('#goBtn').innerHTML = `${beanIcon()}<span>Spill the Beans!</span>`;
+    $('#loadNote').textContent = `${SB.db.foods.length.toLocaleString('en-US')} USDA foods ready.`;
+    $('#pickQ').placeholder = `Search ${SB.db.foods.length.toLocaleString('en-US')} foods, like cheddar cheese`;
+    if (S._saved && S._saved.length) restoreIngs();
+    if (pendingSample != null) useSample(pendingSample);
+    renderAll();
+  } catch (e) {
+    $('#goTxt').textContent = 'Could not load foods';
+    $('#loadNote').textContent = 'The food database did not load. Check your internet connection and refresh the page.';
+  }
+}
+const beanIcon = () => `<svg viewBox="-14 -12 28 22" aria-hidden="true">${BEAN(0, 0, -15, '#e2b57c')}</svg>`;
+function restoreForm() {
+  $('#recName').value = S.name || ''; $('#stuName').value = S.who || ''; $('#recText').value = S.text || '';
+  $('#servings').value = S.servings || 1; $('#servDesc').value = S.servDesc || '';
+  $('#useFinal').checked = !!S.useFinal; $('#finalBox').hidden = !S.useFinal; $('#finalW').value = S.finalW || '';
+  $('#hiBtn').setAttribute('aria-pressed', !!S.hi);
+}
+function restoreIngs() {
+  S.ings = S._saved.map(o => {
+    const ing = SB.makeIngredient(o.raw) || { raw: o.raw, uid: Math.random(), parsed: SB.parseLine(o.raw) };
+    const f = o.foodId != null ? SB.db.byId.get(o.foodId) : null;
+    if (f) ing.food = f;
+    ing.qty = o.qty; ing.unit = o.unit; ing.addOverride = o.addOverride; ing.manual = o.manual; ing.conf = o.conf || ing.conf; ing.weak = o.weak; ing.assumedQty = o.assumedQty; ing.how = o.how || '';
+    if (!ing.alts || !ing.alts.length) ing.alts = f ? [f] : [];
+    return ing;
+  });
+  delete S._saved;
+}
+
+/* ---------- step 1 actions ---------- */
+function spill() {
+  if (!ready) return;
+  const text = $('#recText').value;
+  S.text = text; S.name = $('#recName').value.trim(); S.who = $('#stuName').value.trim();
+  if (!text.trim()) { toast('Paste an ingredient list first, or tap a sample recipe.'); $('#recText').focus(); return; }
+  // keep any edits for lines that did not change
+  const old = new Map(); S.ings.forEach(i => { if (i.manual && !old.has(i.raw)) old.set(i.raw, i); });
+  const fresh = SB.parseRecipe(text).map(i => old.get(i.raw) || i);
+  S.ings = fresh;
+  S.sel = null;
+  beanBurst($('#goBtn'));
+  save(); renderAll(true);
+  const n = S.ings.length, bad = S.ings.filter(i => SB.status(i) !== 'ok' && SB.status(i) !== 'zero').length;
+  toast(n ? `Found ${n} ingredient${n === 1 ? '' : 's'}${bad ? `. ${bad} need${bad === 1 ? 's' : ''} a quick check.` : '. All matched!'}` : 'No ingredients found. Put one ingredient on each line.');
+  setTimeout(() => $('#step2').scrollIntoView({ behavior: S.set.calm ? 'auto' : 'smooth', block: 'start' }), 350);
+}
+function useSample(i) {
+  if (!ready) { pendingSample = i; toast('Loading the pantry. Your sample will appear in a moment.'); return; }
+  pendingSample = null;
+  const x = SAMPLES[i];
+  $('#recName').value = x.n; $('#recText').value = x.t;
+  S.servings = x.s; S.servDesc = x.d; $('#servings').value = x.s; $('#servDesc').value = x.d;
+  S.ings = [];
+  spill();
+}
+
+/* ---------- step 2: ingredient rows ---------- */
+const STI = { ok: I.check, check: I.q, bad: I.alert, zero: I.dash };
+const STW = { ok: 'Looks good', check: 'Check this one', bad: 'Needs your help', zero: 'Not counted' };
+function unitOptions(ing) {
+  const f = ing.food, u = ing.unit || {};
+  const cur = u.k === 'por' ? 'p:' + u.i : u.k ? (u.k === 'mass' ? 'm:' : 'v:') + u.u : '';
+  const o = (val, txt) => `<option value="${val}"${val === cur ? ' selected' : ''}>${esc(txt)}</option>`;
+  let html = `<optgroup label="Weight">${['g', 'oz', 'lb', 'kg'].map(x => o('m:' + x, x)).join('')}${u.k === 'mass' && !['g', 'oz', 'lb', 'kg'].includes(u.u) ? o('m:' + u.u, u.u) : ''}</optgroup>`;
+  const V = ['tsp', 'tbsp', 'cup', 'floz', 'ml', 'l', 'pinch', 'dash'];
+  html += `<optgroup label="Volume">${V.map(x => o('v:' + x, SB.UNIT_LABEL[x])).join('')}${u.k === 'vol' && !V.includes(u.u) ? o('v:' + u.u, SB.UNIT_LABEL[u.u] || u.u) : ''}</optgroup>`;
+  if (f) {
+    const P = SB.portionsOf(f).filter(p => !p.vol && (!p.bad || (u.k === 'por' && u.i === p.i)));
+    if (P.length) html += `<optgroup label="USDA sizes for this food">${P.map(p => o('p:' + p.i, `${p.label} (${fmt(p.per, p.per < 10 ? 1 : 0)} g)`)).join('')}</optgroup>`;
+  }
+  return html;
+}
+function ingMsg(ing, st, gg) {
+  if (st === 'bad') return !ing.food ? 'We could not find this food. Tap "Find a food" to search the database.' : 'We could not turn this amount into grams. Pick a unit or type the grams.';
+  if (st === 'zero') return 'Listed as "to taste" or "for serving," so it is not counted. Type an amount to add it to the label.';
+  if (st !== 'check') return '';
+  const m = [];
+  if (ing.conf === 'low') m.push(`Not sure about this match. Is "${ing.food.name}" the right food?`);
+  if (ing.assumedQty) m.push('No amount was listed, so we used 1.');
+  if (gg.est && gg.why === 'no volume') m.push(`USDA has no cup or spoon weight for this food, so we guessed using the weight of water. Type the grams if you know them.`);
+  else if (ing.how === 'handful') m.push('A handful is different for everyone, so we used about 1/2 cup. Change it if you measured.');
+  else if (ing.weak && ing.unit && ing.unit.k === 'por') m.push(`We guessed 1 = ${SB.unitText(ing)} (${fmt(gg.g / (ing.qty || 1), 0)} g). Pick a different size if yours is bigger or smaller.`);
+  else if (ing.weak) m.push(`We could not find a USDA size for "${(ing.parsed && ing.parsed.unit || '').replace('#', '') || 'one'}", so we used ${fmt(ing.qty, 2)} ${SB.unitText(ing)}. Check the package and fix the amount.`);
+  if (!m.length) m.push('Give this one a quick look.');
+  return m.join(' ');
+}
+function ingHTML(ing, idx, per) {
+  const st = SB.status(ing), gg = SB.gramsOf(ing);
+  const f = ing.food;
+  const n = per && per.v ? per.v : null;
+  const sv = servingsNum();
+  const det = f ? `<div class="mini"><span>Whole recipe: <b>${fmt(n[0])}</b> Cal</span><span><b>${fmt(n[1], 1)}</b> g fat</span><span><b>${fmt(n[6], 1)}</b> g carbs</span><span><b>${fmt(n[9], 1)}</b> g protein</span><span><b>${fmt(n[5])}</b> mg sodium</span></div>
+     <div>Per serving: <b>${fmt(n[0] / sv)}</b> Calories from this ingredient.</div>
+     <label class="tog-in"><input type="checkbox" data-act="add" ${per.add ? 'checked' : ''}> Count this food's sugars as <b>Added Sugars</b></label>
+     <div class="note" style="margin-top:4px">USDA FoodData Central #${f.id} · ${f.src ? 'FNDDS (foods as eaten)' : 'SR Legacy'} · ${esc(f.cat)}${gg.from ? ` · USDA measure: ${esc(gg.from.label)} = ${fmt(gg.from.g, 1)} g for ${SB.fmtAmt(gg.from.amt)}` : ''}${per.missing.length ? ` · No USDA data for: ${per.missing.map(k => LBL[k] ? LBL[k].n : k).join(', ')} (counted as 0)` : ''}</div>` : '';
+  const m = ingMsg(ing, st, gg);
+  return `<div class="ing ${st}" data-uid="${ing.uid}">
+    <span class="st" title="${STW[st]}">${STI[st]}<span class="sr">${STW[st]}</span></span>
+    <div class="orig"><q>${esc(ing.raw)}</q></div>
+    <div class="main">
+      <input class="qty" data-act="qty" value="${esc(SB.fmtAmt(ing.qty))}" aria-label="Amount for ${esc(ing.raw)}">
+      <select class="unit" data-act="unit" aria-label="Unit for ${esc(ing.raw)}">${unitOptions(ing)}</select>
+      <button class="food" data-act="pick" aria-label="${f ? 'Food: ' + esc(f.name) + '. Tap to change.' : 'Find a food'}">${f ? `<span class="nm">${esc(f.name)}<small><span class="src${f.src ? ' f' : ''}">${f.src ? 'FNDDS' : 'SR'}</span>${esc(f.cat)}</small></span>${I.swap}` : `<span class="nm">Find a food</span>${I.search}`}</button>
+      <span class="grams"><input data-act="grams" inputmode="decimal" value="${gg.g ? fmt(gg.g, gg.g < 10 ? 1 : 0).replace(/,/g, '') : ''}" aria-label="Grams for ${esc(ing.raw)}">g</span>
+      <button class="iconbtn b-more" data-act="more" aria-expanded="false" aria-label="Details for ${esc(ing.raw)}">${I.more}</button>
+      <button class="iconbtn b-del" data-act="del" aria-label="Remove ${esc(ing.raw)}">${I.trash}</button>
+    </div>
+    ${m || st === 'check' ? `<div class="msg">${esc(m)}${st === 'check' ? ` <button class="btn sm white" data-act="ok">${I.check}Looks right</button>` : ''}</div>` : ''}
+    <div class="det">${det}</div>
+  </div>`;
+}
+function renderIngs(R) {
+  const box = $('#ings');
+  if (!S.ings.length) {
+    box.innerHTML = `<div class="empty">${canSVG(110, 88)}<b>No ingredients yet.</b><br>Paste a recipe in Step 1 and press Spill the Beans, or tap a sample recipe.</div>`;
+    $('#counts').innerHTML = ''; $('#confirmAll').hidden = true; return;
+  }
+  const open = new Set($$('.ing .det.on').map(d => d.closest('.ing').dataset.uid));
+  box.innerHTML = S.ings.map((ing, i) => ingHTML(ing, i, R.per[i])).join('');
+  open.forEach(u => { const el = $(`.ing[data-uid="${u}"]`); if (el) { $('.det', el).classList.add('on'); $('[data-act=more]', el).setAttribute('aria-expanded', 'true'); } });
+  const c = { ok: 0, check: 0, bad: 0, zero: 0 };
+  S.ings.forEach(i => c[SB.status(i)]++);
+  $('#counts').innerHTML = [['ok', I.check, `${c.ok} look${c.ok === 1 ? 's' : ''} good`], ['check', I.q, `${c.check} to check`], ['bad', I.alert, `${c.bad} need${c.bad === 1 ? 's' : ''} help`], ['zero', I.dash, `${c.zero} not counted`]].filter(x => c[x[0]] || x[0] === 'ok').map(x => `<span class="cnt ${x[0]}">${x[1]}${x[2]}</span>`).join('');
+  $('#confirmAll').hidden = !c.check;
+}
+function ingOf(el) { const u = el.closest('.ing').dataset.uid; return S.ings.find(i => String(i.uid) === u); }
+$('#ings').addEventListener('change', e => {
+  const a = e.target.dataset.act; if (!a) return;
+  const ing = ingOf(e.target);
+  if (a === 'qty') {
+    const q = SB.parseQty(e.target.value);
+    if (isNaN(q) || q < 0) { toast('Type an amount like 2, 1/2, or 1 1/2.'); e.target.value = SB.fmtAmt(ing.qty); return; }
+    ing.qty = q; ing.manual = true;
+  } else if (a === 'unit') {
+    const [k, v] = e.target.value.split(':');
+    const oldG = SB.gramsOf(ing).g;
+    ing.unit = k === 'p' ? { k: 'por', i: +v } : { k: k === 'm' ? 'mass' : 'vol', u: v };
+    if (ing.unit.k === 'mass' && ing.unit.u === 'g' && oldG && (ing.qty < 5)) ing.qty = Math.round(oldG);
+    ing.manual = true;
+  } else if (a === 'grams') {
+    const g = parseFloat(String(e.target.value).replace(/,/g, ''));
+    if (isNaN(g) || g < 0) { toast('Type the grams as a number, like 250.'); return; }
+    ing.qty = g; ing.unit = { k: 'mass', u: 'g' }; ing.manual = true;
+  } else if (a === 'add') {
+    ing.addOverride = e.target.checked;
+  }
+  save(); renderAll();
+});
+$('#ings').addEventListener('click', e => {
+  const b = e.target.closest('[data-act]'); if (!b || b.tagName === 'INPUT' || b.tagName === 'SELECT') return;
+  const ing = ingOf(b), a = b.dataset.act;
+  if (a === 'pick') openPick(ing);
+  else if (a === 'more') { const d = $('.det', b.closest('.ing')); const on = d.classList.toggle('on'); b.setAttribute('aria-expanded', on); }
+  else if (a === 'del') { S.ings = S.ings.filter(i => i !== ing); save(); renderAll(); toast('Ingredient removed.'); }
+  else if (a === 'ok') { ing.manual = true; save(); renderAll(); }
+});
+$('#confirmAll').onclick = () => { S.ings.forEach(i => { if (SB.status(i) === 'check') i.manual = true; }); save(); renderAll(); toast('Marked every yellow line as checked.'); };
+$('#addBtn').onclick = () => { if (!ready) return; openPick(null); };
+
+/* ---------- food picker dialog ---------- */
+let pickFor = null;
+function openPick(ing) {
+  pickFor = ing;
+  const d = $('#pick');
+  $('#pickTitle').textContent = ing ? 'Pick the right food' : 'Add an ingredient';
+  $('#pickQ').value = ing ? (ing.name || '') : '';
+  $('#pickHint').innerHTML = ing ? `Matching: <q>${esc(ing.raw)}</q>. Try fewer words if you do not see it, like "cheddar" instead of "sharp shredded cheddar cheese."` : 'Search for a food, then set the amount in its row.';
+  pickRender();
+  d.showModal(); setTimeout(() => $('#pickQ').select(), 30);
+}
+function resRow(f, cur) {
+  const kc = f.n[0];
+  return `<li><button data-id="${f.id}" class="${cur ? 'cur' : ''}"><b>${esc(f.name)}</b><small><span class="src${f.src ? ' f' : ''}">${f.src ? 'FNDDS' : 'SR'}</span>${esc(f.cat)}</small><em>${fmt(kc)} Cal<br>per 100 g</em></button></li>`;
+}
+function pickRender() {
+  const q = $('#pickQ').value.trim();
+  const cur = pickFor && pickFor.food ? pickFor.food.id : null;
+  let html = '';
+  const shown = new Set();
+  if (pickFor && pickFor.alts && pickFor.alts.length && (!q || q === pickFor.name)) {
+    html += `<h4>Best guesses for this line</h4>` + pickFor.alts.slice(0, 8).map(f => { shown.add(f.id); return resRow(f, f.id === cur); }).join('');
+  }
+  if (q) {
+    const r = SB.search(q, 40).map(x => x.food).filter(f => !shown.has(f.id));
+    html += `<h4>${r.length ? `Search results for "${esc(q)}"` : `No foods found for "${esc(q)}". Try a simpler word.`}</h4>` + r.map(f => resRow(f, f.id === cur)).join('');
+  }
+  $('#pickRes').innerHTML = html;
+}
+let pickT = 0;
+$('#pickQ').addEventListener('input', () => { clearTimeout(pickT); pickT = setTimeout(pickRender, 120); });
+$('#pickQ').addEventListener('keydown', e => { if (e.key === 'Enter') { const b = $('#pickRes button'); if (b) b.click(); } });
+$('#pickX').onclick = () => $('#pick').close();
+$('#pick').addEventListener('click', e => { if (e.target === $('#pick')) $('#pick').close(); });
+$('#pickRes').addEventListener('click', e => {
+  const b = e.target.closest('button[data-id]'); if (!b) return;
+  const f = SB.db.byId.get(+b.dataset.id);
+  if (pickFor) {
+    const ing = pickFor;
+    const oldG = SB.gramsOf(ing).g;
+    ing.food = f; ing.conf = 'high'; ing.manual = true; ing.addOverride = null;
+    if (!ing.alts.some(x => x.id === f.id)) ing.alts = [f, ...ing.alts];
+    // keep weight and volume units; re-choose a size for count units
+    if (!ing.unit || ing.unit.k === 'por') {
+      const a = SB.resolveAmount(ing);
+      ing.unit = a.unit; ing.qty = a.qty;
+      if (!SB.gramsOf(ing).g && oldG) { ing.unit = { k: 'mass', u: 'g' }; ing.qty = Math.round(oldG); }
+    }
+  } else {
+    const ing = { uid: 'n' + Date.now(), raw: f.name, name: f.name, parsed: SB.parseLine('1 ' + f.name), food: f, conf: 'high', alts: [f], manual: true, addOverride: null };
+    ing.parsed.unit = null; ing.parsed.qty = 1;
+    const a = SB.resolveAmount(ing); ing.qty = a.qty; ing.unit = a.unit;
+    S.ings.push(ing);
+  }
+  $('#pick').close(); save(); renderAll();
+  toast(`Matched to ${f.name}`);
+});
+
+/* ---------- step 3: servings ---------- */
+function servingsNum() { const n = parseInt(S.servings, 10); return n > 0 ? Math.min(n, 500) : 1; }
+$('#servMinus').onclick = () => { S.servings = Math.max(1, servingsNum() - 1); $('#servings').value = S.servings; save(); renderAll(); };
+$('#servPlus').onclick = () => { S.servings = Math.min(500, servingsNum() + 1); $('#servings').value = S.servings; save(); renderAll(); };
+$('#servings').addEventListener('change', e => { const n = parseInt(e.target.value, 10); S.servings = n > 0 ? Math.min(n, 500) : 1; e.target.value = S.servings; save(); renderAll(); });
+$('#servDesc').addEventListener('input', e => { S.servDesc = e.target.value; save(); renderLabel(); renderTrack(); });
+$('#servChips').addEventListener('click', e => { const b = e.target.closest('[data-d]'); if (!b) return; S.servDesc = b.dataset.d; $('#servDesc').value = S.servDesc; save(); renderAll(); });
+$('#useFinal').addEventListener('change', e => { S.useFinal = e.target.checked; $('#finalBox').hidden = !S.useFinal; save(); renderAll(); });
+$('#finalW').addEventListener('change', e => { S.finalW = e.target.value; save(); renderAll(); });
+['recName', 'stuName', 'recText'].forEach(id => $('#' + id).addEventListener('input', e => { if (id === 'recName') S.name = e.target.value; else if (id === 'stuName') S.who = e.target.value; else S.text = e.target.value; save(); }));
+
+/* ---------- compute ---------- */
+const LBL = {
+  kcal: { n: 'Calories', u: '', limit: null, why: 'Calories measure how much energy a food gives you. A 2,000 Calorie day is used as a general guide.' },
+  fat: { n: 'Total Fat', u: 'g', limit: true, why: 'Fat gives you energy and helps your body absorb vitamins A, D, E, and K.' },
+  sat: { n: 'Saturated Fat', u: 'g', limit: true, why: 'Saturated fat comes mostly from animal foods like butter, cheese, and meat. Eating less of it is better for your heart.' },
+  trans: { n: 'Trans Fat', u: 'g', limit: true, why: 'Trans fat raises "bad" cholesterol. Aim for as little as possible. It has no Daily Value.' },
+  chol: { n: 'Cholesterol', u: 'mg', limit: true, why: 'Cholesterol is found only in animal foods like eggs, meat, and dairy.' },
+  na: { n: 'Sodium', u: 'mg', limit: true, why: 'Sodium mostly comes from salt. Most people eat more than they need, and too much is linked to high blood pressure.' },
+  carb: { n: 'Total Carbohydrate', u: 'g', limit: null, why: 'Carbohydrates are your body\'s main source of energy. This line includes fiber, sugars, and starch.' },
+  fiber: { n: 'Dietary Fiber', u: 'g', limit: false, why: 'Fiber helps digestion and keeps you full longer. Most people need more of it.' },
+  sugar: { n: 'Total Sugars', u: 'g', limit: null, why: 'Total sugars include natural sugars (like those in fruit and milk) plus added sugars. There is no Daily Value for total sugars.' },
+  added: { n: 'Added Sugars', u: 'g', limit: true, why: 'Added sugars are sweeteners put into food, like table sugar, honey, and syrups. In this app, sugars from sweeteners, candy, and sweet baked goods count as added. You can change that for any ingredient in its details.' },
+  protein: { n: 'Protein', u: 'g', limit: null, why: 'Protein builds and repairs muscles and other tissues. Most labels do not need to show a %DV for protein.' },
+  vitd: { n: 'Vitamin D', u: 'mcg', limit: false, why: 'Vitamin D helps your body use calcium to build strong bones.' },
+  ca: { n: 'Calcium', u: 'mg', limit: false, why: 'Calcium builds strong bones and teeth and helps muscles contract.' },
+  fe: { n: 'Iron', u: 'mg', limit: false, why: 'Iron helps red blood cells carry oxygen to your muscles and brain.' },
+  k: { n: 'Potassium', u: 'mg', limit: false, why: 'Potassium helps control blood pressure and keeps your heart and muscles working.' }
+};
+let R = null;
+function compute() {
+  const t = SB.totals(S.ings.filter(i => i.food));
+  const per = []; let j = 0;
+  S.ings.forEach(i => { per.push(i.food ? t.per[j++] : { v: new Array(15).fill(0), g: 0, missing: [], add: false }); });
+  const sv = servingsNum();
+  const finalW = S.useFinal ? parseFloat(S.finalW) : NaN;
+  const weight = finalW > 0 ? finalW : t.grams;
+  const L = SB.label(t.T, sv);
+  const C = SB.claims(L);
+  R = { T: t.T, grams: t.grams, per, L, C, sv, weight, servG: weight / sv, finalUsed: finalW > 0 };
+  return R;
+}
+
+/* ---------- the label (canvas) ---------- */
+const LF = '"Libre Franklin","Helvetica Neue",Helvetica,Arial,sans-serif';
+function labelData() {
+  const desc = (S.servDesc || '').trim() || '1 serving';
+  return { L: R.L, sv: R.sv, desc, servG: R.servG };
+}
+function servingText(D) { return `${D.desc} (${D.servG < 10 ? Math.round(D.servG * 10) / 10 : Math.round(D.servG)}g)`; }
+function drawLabel(ctx, D, o) {
+  const W = 300, P = 7, IW = W - 2 * P;
+  const measure = !!o.measure;
+  if (!measure) { ctx.save(); ctx.scale(o.scale, o.scale); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, W, o.H); }
+  ctx.textBaseline = 'alphabetic';
+  let y = P;
+  const rows = [];
+  const font = (w, px, it) => ctx.font = `${it ? 'italic ' : ''}${w} ${px}px ${LF}`;
+  const T = (t, x, yy, al = 'left') => { if (!measure) { ctx.fillStyle = '#000'; ctx.textAlign = al; ctx.fillText(t, x, yy); } ctx.textAlign = 'left'; return ctx.measureText(t).width; };
+  const rule = (hh, x0 = P) => { if (!measure) { ctx.fillStyle = '#000'; ctx.fillRect(x0, y, W - P - x0, hh); } y += hh; };
+  // title
+  font(900, 40); let tw = ctx.measureText('Nutrition Facts').width; let ts = Math.min(40 * IW / tw, 40);
+  font(900, ts); y += ts * 0.86; T('Nutrition Facts', P - 0.5, y); y += ts * 0.2;
+  rule(1);
+  y += 2;
+  font(400, 13.5); y += 13.5; T(`${D.sv} serving${D.sv === 1 ? '' : 's'} per container`, P, y); y += 3;
+  font(900, 15.5); y += 16;
+  const st = servingText(D);
+  let sw = 0; font(900, 15.5); const lw = ctx.measureText('Serving size').width;
+  let fs = 15.5; font(900, fs); while (ctx.measureText(st).width > IW - lw - 10 && fs > 9) { fs -= 0.5; font(900, fs); }
+  font(900, 15.5); T('Serving size', P, y); font(900, fs); T(st, W - P, y, 'right'); y += 4;
+  rule(10);
+  y += 1; font(700, 11); y += 11; T('Amount per serving', P, y);
+  const calTop = y - 11;
+  font(900, 27); y += 27; T('Calories', P, y); font(900, 36); T(D.L.kcal.t, W - P, y + 2, 'right'); y += 6;
+  rows.push({ k: 'kcal', y0: calTop - 1, y1: y });
+  rule(5.5);
+  font(700, 11); y += 13; T('% Daily Value*', W - P, y, 'right'); y += 3;
+  const RH = 17.5;
+  const row = (k, parts, indent, opts = {}) => {
+    const x0 = P + (indent || 0);
+    // separator: added sugars line starts at its indent
+    const rx = opts.ruleX != null ? opts.ruleX : P;
+    if (!measure && rx < W - P) { ctx.fillStyle = '#000'; ctx.fillRect(rx, y, W - P - rx, 1); }
+    y += 1;
+    const top = y;
+    const L = D.L[k];
+    const pct = L && L.pct != null && !opts.noPct ? L.pct : null;
+    if (!measure && o.hi && pct != null) {
+      const low = pct <= 5, high = pct >= 20;
+      if (low || high) { ctx.fillStyle = low ? '#dcefff' : '#ffe1c7'; ctx.fillRect(P, top, IW, RH); }
+    }
+    if (!measure && o.sel === k) { ctx.strokeStyle = '#4b9cd3'; ctx.lineWidth = 2.5; ctx.strokeRect(P - 3, top - 1, IW + 6, RH + 1); }
+    const by = top + RH - 4.6;
+    let x = x0;
+    for (const [txt, w, it] of parts) { font(w, 13.2, it); x += T(txt, x, by); }
+    if (pct != null && !opts.noPct) {
+      font(opts.pctW || 900, 13.2); T(pct + '%', W - P, by, 'right');
+      if (!measure && o.hi && (pct <= 5 || pct >= 20)) {
+        const tag = pct <= 5 ? 'LOW' : 'HIGH'; font(900, 8.5);
+        const tw2 = ctx.measureText(tag).width + 8; font(900, 13.2); const pw = ctx.measureText(pct + '%').width;
+        const tx = W - P - pw - tw2 - 5;
+        if (tx > x + 4) { ctx.fillStyle = pct <= 5 ? '#2f77a8' : '#c25a00'; roundRect(ctx, tx, top + 4, tw2, RH - 8, 4); ctx.fill(); font(900, 8.5); ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; ctx.fillText(tag, tx + tw2 / 2, top + RH - 7.2); ctx.textAlign = 'left'; }
+      }
+    }
+    y += RH;
+    rows.push({ k, y0: top, y1: y });
+  };
+  const L = D.L;
+  row('fat', [['Total Fat ', 900], [L.fat.t, 400]], 0);
+  row('sat', [['Saturated Fat ', 400], [L.sat.t, 400]], 14);
+  row('trans', [['Trans', 400, true], [' Fat ', 400], [L.trans.t, 400]], 14);
+  row('chol', [['Cholesterol ', 900], [L.chol.t, 400]], 0);
+  row('na', [['Sodium ', 900], [L.na.t, 400]], 0);
+  row('carb', [['Total Carbohydrate ', 900], [L.carb.t, 400]], 0);
+  row('fiber', [['Dietary Fiber ', 400], [L.fiber.t, 400]], 14);
+  row('sugar', [['Total Sugars ', 400], [L.sugar.t, 400]], 14);
+  row('added', [['Includes ', 400], [L.added.t + ' ', 400], ['Added Sugars', 400]], 28, { ruleX: P + 28 });
+  row('protein', [['Protein ', 900], [L.protein.t, 400]], 0, { noPct: true });
+  rule(10);
+  y -= 1;
+  row('vitd', [['Vitamin D ', 400], [L.vitd.t, 400]], 0, { pctW: 400, ruleX: W });
+  row('ca', [['Calcium ', 400], [L.ca.t, 400]], 0, { pctW: 400 });
+  row('fe', [['Iron ', 400], [L.fe.t, 400]], 0, { pctW: 400 });
+  row('k', [['Potassium ', 400], [L.k.t, 400]], 0, { pctW: 400 });
+  rule(5.5);
+  // footnote
+  font(400, 9.6);
+  const foot = '* The % Daily Value (DV) tells you how much a nutrient in a serving of food contributes to a daily diet. 2,000 calories a day is used for general nutrition advice.';
+  const words = foot.split(' '); let line = ''; y += 3;
+  const lines = [];
+  for (const wd of words) { const t2 = line ? line + ' ' + wd : wd; if (ctx.measureText(t2).width > IW - 2 && line) { lines.push(line); line = wd; } else line = t2; }
+  lines.push(line);
+  for (const l of lines) { y += 11; T(l, P + (l === lines[0] ? 0 : 6), y); }
+  y += P;
+  if (!measure) {
+    ctx.strokeStyle = '#000'; ctx.lineWidth = 1.6; ctx.strokeRect(0.8, 0.8, W - 1.6, o.H - 1.6);
+    ctx.restore();
+  }
+  return { H: Math.ceil(y), rows };
+}
+function roundRect(ctx, x, y, w, hh, r) { ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + hh, r); ctx.arcTo(x + w, y + hh, x, y + hh, r); ctx.arcTo(x, y + hh, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); }
+function labelCanvas(scale, opts = {}) {
+  const D = labelData();
+  const c = document.createElement('canvas'); const ctx = c.getContext('2d');
+  const m = drawLabel(ctx, D, { measure: true });
+  c.width = Math.round(300 * scale); c.height = Math.round(m.H * scale);
+  const r = drawLabel(ctx, D, { scale, H: m.H, hi: opts.hi, sel: opts.sel });
+  return { c, H: m.H, rows: r.rows };
+}
+let fontsReady = false;
+async function loadFonts() {
+  try { await Promise.all(['400 12px "Libre Franklin"', 'italic 400 12px "Libre Franklin"', '700 12px "Libre Franklin"', '900 12px "Libre Franklin"'].map(f => document.fonts.load(f))); } catch (e) { }
+  fontsReady = true; renderLabel();
+}
+function renderLabel() {
+  const host = $('#lblHost');
+  const hasAny = S.ings.some(i => i.food && SB.gramsOf(i).g > 0);
+  if (!R || !hasAny) {
+    host.innerHTML = `<div class="blank-label">${canSVG(120, 96)}<b>Your label shows up here.</b><span class="note">Paste a recipe and press Spill the Beans.</span></div>`;
+    $('#lblNote').style.visibility = 'hidden'; $('#lblWarn').innerHTML = ''; $$('.dl .btn').forEach(b => b.disabled = true);
+    return;
+  }
+  $('#lblNote').style.visibility = 'visible'; $$('.dl .btn').forEach(b => b.disabled = false);
+  let w = Math.min(host.clientWidth || 360, 390);
+  if (innerWidth > 1060) w = Math.max(280, Math.min(w, (innerHeight - 320) * 300 / 575));
+  const scale = (w / 300) * Math.max(2, window.devicePixelRatio || 1);
+  const { c, H, rows } = labelCanvas(scale, { hi: S.hi, sel: S.sel });
+  c.setAttribute('role', 'img');
+  c.setAttribute('aria-label', labelAlt());
+  const wrap = h(`<div class="lblwrap" style="max-width:${Math.round(w)}px"></div>`);
+  wrap.append(c);
+  rows.forEach(r => {
+    const L = R.L[r.k];
+    const b = h(`<button class="hot" style="top:${(r.y0 / H * 100).toFixed(3)}%;height:${((r.y1 - r.y0) / H * 100).toFixed(3)}%" aria-label="${esc(LBL[r.k].n)} ${esc(L.t)}${L.pct != null && r.k !== 'protein' ? ', ' + L.pct + ' percent Daily Value' : ''}. Show the math." data-k="${r.k}"></button>`);
+    wrap.append(b);
+  });
+  host.replaceChildren(wrap);
+  const nb = S.ings.filter(i => SB.status(i) === 'bad').length, nc = S.ings.filter(i => SB.status(i) === 'check').length;
+  $('#lblWarn').innerHTML = nb ? `<div class="warnbox">${I.alert}<span>${nb} ingredient${nb === 1 ? ' is' : 's are'} not on the label yet. Fix the red line${nb === 1 ? '' : 's'} in Step 2.</span></div>` : nc ? `<div class="warnbox">${I.q}<span>${nc} yellow line${nc === 1 ? '' : 's'} in Step 2 could change these numbers. Check ${nc === 1 ? 'it' : 'them'} first.</span></div>` : '';
+}
+function labelAlt() {
+  const L = R.L;
+  return `Nutrition Facts. ${R.sv} servings per container. Serving size ${servingText(labelData())}. Calories ${L.kcal.t}. ` + ['fat', 'sat', 'trans', 'chol', 'na', 'carb', 'fiber', 'sugar', 'added', 'protein', 'vitd', 'ca', 'fe', 'k'].map(k => `${LBL[k].n} ${L[k].t}${L[k].pct != null && k !== 'protein' ? ' ' + L[k].pct + '%' : ''}`).join('. ') + '.';
+}
+$('#lblHost').addEventListener('click', e => { const b = e.target.closest('.hot'); if (!b) return; S.sel = b.dataset.k; renderLabel(); renderDetective(true); const nb = $(`.hot[data-k="${S.sel}"]`); if (nb) nb.focus({ preventScroll: true }); });
+$('#hiBtn').onclick = () => { S.hi = !S.hi; $('#hiBtn').setAttribute('aria-pressed', S.hi); save(); renderLabel(); toast(S.hi ? '5/20 Rule on: 5% DV or less is LOW, 20% DV or more is HIGH.' : '5/20 Rule colors off.'); };
+let rz; window.addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { renderLabel(); if (S.sel) placeSheet(); }, 150); });
+
+/* ---------- label detective ---------- */
+function renderDetective(scroll) {
+  const box = $('#detective');
+  if (!R || !S.sel || !S.ings.some(i => i.food)) { box.classList.remove('on'); return; }
+  placeSheet(); box.classList.add('on');
+  const k = S.sel, L = R.L[k], info = LBL[k];
+  const unit = info.u, sv = R.sv;
+  const idx = k === 'added' ? SB.NUT.length : SB.NI[k];
+  const total = R.T[idx];
+  const steps = [];
+  steps.push(`The whole recipe has <b>${fmt(total, total < 10 ? 2 : 1)} ${unit || 'Calories'}</b> of ${info.n.toLowerCase()}.`);
+  steps.push(`Split into ${sv} serving${sv === 1 ? '' : 's'}: ${fmt(total, total < 10 ? 2 : 1)} &divide; ${sv} = <b>${fmt(L.raw, L.raw < 10 ? 2 : 1)} ${unit || 'Calories'}</b> per serving.`);
+  steps.push(`FDA rounding rule: ${esc(L.rule)} So the label says <b>${esc(L.t)}</b>${k === 'kcal' ? ' Calories' : ''}.`);
+  if (L.pct != null && k !== 'protein') {
+    const basis = L.basis;
+    const exact = basis / L.dv * 100;
+    steps.push(`% Daily Value: ${fmt(basis, basis < 10 ? 2 : 1)} &divide; ${fmt(L.dv)} ${unit} &times; 100 = ${fmt(exact, 1)}%. ${esc(L.pctRule)} So the label says <b>${L.pct}%</b>.`);
+  } else if (k === 'protein') steps.push(`Protein's Daily Value is 50 g, so this serving would be about ${fmt(L.raw / 50 * 100)}%. Most labels skip the protein %DV.`);
+  else if (k === 'kcal') steps.push('Calories have no %DV. They are compared to a 2,000 Calorie day.');
+  else steps.push(`${info.n} has no Daily Value, so there is no % on this line.`);
+  let verdict = '';
+  if (L.pct != null && k !== 'protein') {
+    const p = L.pct, goal = info.limit === true ? ` For ${info.n.toLowerCase()}, aim LOW.` : info.limit === false ? ` For ${info.n.toLowerCase()}, aim HIGH.` : '';
+    verdict = p <= 5 ? `<div class="verdict low">5/20 Rule: ${p}% is 5% or less, so this serving is LOW in ${info.n.toLowerCase()}.${goal}</div>` : p >= 20 ? `<div class="verdict high">5/20 Rule: ${p}% is 20% or more, so this serving is HIGH in ${info.n.toLowerCase()}.${goal}</div>` : `<div class="verdict mid">5/20 Rule: ${p}% is between 5% and 20%, a medium amount.${goal}</div>`;
+  }
+  // contributions
+  const parts = S.ings.map((ing, i) => ({ ing, v: R.per[i].v[idx] || 0 })).filter(x => x.v > 0.0005).sort((a, b) => b.v - a.v);
+  const max = parts.length ? parts[0].v : 1;
+  const bars = parts.length ? parts.slice(0, 7).map(x => `<div class="bar"><div class="t"><i style="width:${(x.v / max * 100).toFixed(1)}%"></i><span>${esc(shortName(x.ing))}</span></div><b>${total ? fmt(x.v / total * 100) : 0}%</b></div>`).join('') + (parts.length > 7 ? `<p class="note" style="margin:2px 0 0">+ ${parts.length - 7} more with smaller amounts</p>` : '') : `<p class="note">None of your ingredients have any ${info.n.toLowerCase()}.</p>`;
+  const say = `${info.n}. ${steps.map(s => s.replace(/<[^>]+>/g, '').replace(/&divide;/g, 'divided by').replace(/&times;/g, 'times')).join(' ')} ${verdict.replace(/<[^>]+>/g, '')} ${info.why}`;
+  box.innerHTML = `<button class="iconbtn x" id="detX" aria-label="Close the Label Detective">${I.x}</button><h3>${I.mag}<span style="flex:1">Label Detective: ${info.n}</span><button class="speak" data-say="${esc(say)}">${SPK}Listen</button></h3>
+    <p class="note" style="margin:6px 0 0">${esc(info.why)}</p>
+    <ol class="steps">${steps.map((s, i) => `<li><i>${i + 1}</i><span>${s}</span></li>`).join('')}</ol>
+    ${verdict}
+    <b style="display:block;margin-top:8px">Where it comes from</b>
+    <div class="bars">${bars}</div>`;
+  box.scrollTop = 0;
+}
+function placeSheet() {
+  const box = $('#detective');
+  if (innerWidth > 1060) { const r = $('.steps-col').getBoundingClientRect(); box.style.left = Math.max(10, r.left) + 'px'; box.style.width = Math.min(r.width, 820) + 'px'; }
+  else { box.style.left = '10px'; box.style.width = 'calc(100vw - 20px)'; }
+}
+function closeSheet() { const k = S.sel; S.sel = null; renderLabel(); renderDetective(); const b = k && $(`.hot[data-k="${k}"]`); if (b) b.focus({ preventScroll: true }); }
+$('#detective').addEventListener('click', e => { if (e.target.closest('#detX')) closeSheet(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && S.sel && !$('#pick').open && !$('#menu').classList.contains('on')) closeSheet(); });
+function shortName(ing) {
+  const p = ing.parsed && ing.parsed.name ? ing.parsed.name : ing.raw;
+  return p.charAt(0).toUpperCase() + p.slice(1);
+}
+
+/* ---------- step 4: claim badges ---------- */
+function renderBadges(fresh) {
+  const box = $('#badges');
+  const have = R && S.ings.some(i => i.food && SB.gramsOf(i).g > 0);
+  const C = have ? R.C : SB.claims(SB.label(new Array(15).fill(9999), 1)).map(c => ({ ...c, tier: 0 }));
+  const got = C.filter(c => c.tier > 0).length;
+  $('#claimCount').textContent = have ? `${got} of ${C.length} claims unlocked` : `0 of ${C.length} claims unlocked`;
+  $('#claimMeter').style.width = (have ? got / C.length * 100 : 0) + '%';
+  const prev = S.claimSeen || {};
+  const newly = [];
+  box.innerHTML = C.map(c => {
+    const t = have ? c.tier : 0;
+    const isNew = have && t > (prev[c.id] || 0);
+    if (isNew && !fresh) newly.push(c);
+    const lab = t === 2 ? (c.id === 'fiber' || c.id === 'protein' ? 'High' : 'Excellent source') : t === 1 ? (c.tiered ? 'Good source' : 'Unlocked') : 'Locked';
+    return `<button class="badge t${t}${isNew && !fresh ? ' new' : ''}" data-c="${c.id}" aria-pressed="false" aria-label="${esc(c.tiered && t ? c.title : c.name)}: ${lab}. Show the rule.">${t ? '' : `<span class="lock">${I.lock}</span>`}<span class="ico">${BI[c.id]}</span><b>${esc(c.tiered && t ? c.title : (c.tiered ? c.name : c.title))}</b><small>${lab}</small></button>`;
+  }).join('');
+  if (have) { S.claimSeen = Object.fromEntries(C.map(c => [c.id, c.tier])); save(); }
+  if (newly.length) { confetti(); toast(`Claim unlocked: ${newly.map(c => c.tiered ? c.title : c.name).join(', ')}!`); }
+  if (fresh && have && got) setTimeout(() => toast(`Your recipe unlocked ${got} label claim${got === 1 ? '' : 's'}. See Step 4!`), 2600);
+  if (openClaim) showClaim(openClaim);
+}
+let openClaim = null;
+function showClaim(id) {
+  const tip = $('#claimTip');
+  if (!R || !S.ings.some(i => i.food)) { tip.classList.add('on'); tip.innerHTML = 'Make a label first, then come back to see which claims your recipe earns.'; return; }
+  const c = R.C.find(x => x.id === id); if (!c) return;
+  openClaim = id;
+  $$('.badge').forEach(b => b.setAttribute('aria-pressed', b.dataset.c === id));
+  const key = { lowcal: 'kcal', lowfat: 'fat', lowsat: 'sat', lowchol: 'chol', lowna: 'na', sugarfree: 'sugar', fiber: 'fiber', protein: 'protein', calcium: 'ca', iron: 'fe', potassium: 'k', vitd: 'vitd' }[id];
+  const idx = SB.NI[key];
+  const parts = S.ings.map((ing, i) => ({ ing, v: R.per[i].v[idx] || 0 })).filter(x => x.v > 0).sort((a, b) => b.v - a.v);
+  const tot = R.T[idx] || 0;
+  const top = parts[0];
+  const limit = id.startsWith('low') || id === 'sugarfree';
+  let hint = '';
+  if (c.tier === 0 && top && limit) hint = `Biggest source in your recipe: <b>${esc(shortName(top.ing))}</b> (${fmt(top.v / tot * 100)}% of it). Try using less of it, or swap it for a lower option.`;
+  else if (c.tier < 2 && !limit) hint = top ? `Biggest source right now: <b>${esc(shortName(top.ing))}</b>. Adding more foods rich in ${LBL[key].n.toLowerCase()} could push you to the next level.` : `Nothing in your recipe has ${LBL[key].n.toLowerCase()} yet.`;
+  const name = c.tiered ? (c.tier ? c.title : c.name) : c.title;
+  tip.innerHTML = `<b>${esc(name)}</b> ${c.tier ? '<span class="cnt ok" style="margin-left:6px">' + I.check + 'Unlocked</span>' : '<span class="cnt zero" style="margin-left:6px">' + I.lock + 'Locked</span>'}
+    <p style="margin:6px 0 0"><b>FDA rule (per serving):</b> ${esc(c.need)}.</p>
+    <p style="margin:4px 0 0"><b>Your serving:</b> ${esc(c.have)}.</p>
+    ${hint ? `<p style="margin:4px 0 0">${hint}</p>` : ''}
+    <p class="note" style="margin:6px 0 0">Real food companies check these rules using the FDA's standard serving sizes. Here we use your serving so you can practice.</p>`;
+  tip.classList.add('on');
+}
+$('#badges').addEventListener('click', e => { const b = e.target.closest('.badge'); if (b) showClaim(b.dataset.c); });
+
+/* ---------- progress tracker & step headers ---------- */
+function renderTrack() {
+  const has = S.ings.length > 0;
+  const c2 = has && S.ings.every(i => ['ok', 'zero'].includes(SB.status(i)));
+  const c3 = has && (S.servDesc || '').trim() && servingsNum() >= 1;
+  const c4 = has && S.downloaded;
+  const st = [['Paste', has], ['Check', c2], ['Serve', !!c3], ['Download', !!c4]];
+  const cur = st.findIndex(x => !x[1]);
+  $('#track').innerHTML = st.map((x, i) => `<span class="${x[1] ? 'ok' : i === cur ? 'on' : ''}"><i>${x[1] ? I.check.replace('<svg', '<svg style="width:15px;height:15px"') : i + 1}</i>${x[0]}${x[1] ? '<span class="sr"> done</span>' : ''}</span>`).join('');
+  ['sh1', 'sh2', 'sh3'].forEach((id, i) => $('#' + id).classList.toggle('done', !!st[i][1]));
+  $('#sh4').classList.toggle('done', !!(R && R.C && R.C.some(c => c.tier > 0) && has));
+}
+function renderServMath() {
+  const box = $('#servMath');
+  if (!R || !S.ings.some(i => i.food)) { box.innerHTML = `${I.scale}<span>Your serving math shows up here once you have ingredients.</span>`; return; }
+  box.innerHTML = `${I.scale}<span>${R.finalUsed ? 'Finished recipe' : 'All ingredients'}: <b>${fmt(R.weight)} g</b> &divide; ${R.sv} serving${R.sv === 1 ? '' : 's'} = <b>${fmt(R.servG, R.servG < 10 ? 1 : 0)} g</b> per serving${R.finalUsed ? ` <span style="opacity:.8">(raw ingredients weighed ${fmt(R.grams)} g)</span>` : ''}</span>`;
+}
+
+/* ---------- render all ---------- */
+function renderAll(fresh) {
+  if (ready || S.ings.length) compute();
+  renderIngs(R || { per: [] });
+  renderLabel(); renderDetective(); renderBadges(fresh); renderTrack(); renderServMath();
+  $('#confirmAll').hidden = !S.ings.some(i => SB.status && SB.status(i) === 'check');
+}
+
+/* ---------- downloads ---------- */
+const fileBase = () => ((S.name || $('#recName').value || 'My Recipe').trim().replace(/[^\w\- ]+/g, '').replace(/\s+/g, '-').slice(0, 40) || 'My-Recipe');
+function saveCanvas(c, name) {
+  return new Promise(res => c.toBlob(b => {
+    const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = name; document.body.append(a); a.click();
+    setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500); res();
+  }, 'image/png'));
+}
+function needsWarn() {
+  const nb = S.ings.filter(i => SB.status(i) === 'bad').length;
+  if (nb) toast(`Heads up: ${nb} red ingredient${nb === 1 ? ' is' : 's are'} not counted yet.`);
+}
+$('#dlLabel').onclick = async () => {
+  if (!R) return; await document.fonts.ready;
+  const pad = 24, sc = 4;
+  const { c } = labelCanvas(sc);
+  const out = document.createElement('canvas'); out.width = c.width + pad * 2; out.height = c.height + pad * 2;
+  const x = out.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, out.width, out.height); x.drawImage(c, pad, pad);
+  await saveCanvas(out, `${fileBase()}-Nutrition-Label.png`);
+  S.downloaded = true; save(); renderTrack(); needsWarn(); toast('Label downloaded as a PNG.'); confetti(40);
+};
+$('#cpLabel').onclick = async () => {
+  if (!R) return;
+  try {
+    const { c } = labelCanvas(3);
+    const blob = await new Promise(r => c.toBlob(r, 'image/png'));
+    await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
+    toast('Copied! Paste it into Google Docs or Slides.');
+  } catch (e) { toast('Copying images is not allowed in this browser. Use Label PNG instead.'); }
+};
+$('#dlCard').onclick = async () => {
+  if (!R) return;
+  if (!($('#stuName').value || '').trim()) { toast('Type your name in Step 1 first, so your recipe card shows who made it.'); $('#stuName').scrollIntoView({ block: 'center' }); setTimeout(() => $('#stuName').focus(), 300); return; }
+  try { await Promise.all(['30px "Titan One"', '700 20px "Atkinson Hyperlegible"', '400 20px "Atkinson Hyperlegible"'].map(f => document.fonts.load(f))); } catch (e) { }
+  const c = await recipeCard();
+  await saveCanvas(c, `${fileBase()}-Recipe-Card.png`);
+  S.downloaded = true; save(); renderTrack(); needsWarn(); toast('Recipe card downloaded. Add it to your portfolio!'); confetti(60);
+};
+function loadImg(src) { return new Promise(r => { const im = new Image(); im.onload = () => r(im); im.onerror = () => r(null); im.src = src; }); }
+async function recipeCard() {
+  const W = 1700, M = 60;
+  const lab = labelCanvas(2);       // 600px wide
+  const LW = 600, LH = lab.H * 2;
+  const c = document.createElement('canvas'); const x = c.getContext('2d');
+  const DISP = '"Titan One","Arial Black",sans-serif', BODY = '"Atkinson Hyperlegible",Verdana,sans-serif';
+  const ings = S.ings;
+  // measure ingredient table height
+  const tableW = W - M * 3 - LW;
+  x.font = `400 21px ${BODY}`;
+  const wrap = (t, w) => { const out = []; let line = ''; for (const wd of String(t).split(' ')) { const t2 = line ? line + ' ' + wd : wd; if (x.measureText(t2).width > w && line) { out.push(line); line = wd; } else line = t2; } out.push(line); return out; };
+  const colA = tableW * 0.38, colB = tableW * 0.47, colC = tableW * 0.15;
+  const rowsH = ings.map(i => { x.font = `700 21px ${BODY}`; const a = wrap(i.raw, colA - 18).length; x.font = `400 19px ${BODY}`; const b = wrap(i.food ? i.food.name : 'Not matched', colB - 18).length; return Math.max(a, b) * 26 + 18; });
+  const tableH = 50 + rowsH.reduce((a, b) => a + b, 0);
+  const got = R.C.filter(cc => cc.tier > 0);
+  const top = 250;
+  // 5/20 quick read
+  const K = ['fat', 'sat', 'chol', 'na', 'carb', 'fiber', 'added', 'vitd', 'ca', 'fe', 'k'];
+  const hiL = K.filter(k => R.L[k].pct >= 20).map(k => `${LBL[k].n} (${R.L[k].pct}%)`);
+  const loL = K.filter(k => R.L[k].pct <= 5).map(k => `${LBL[k].n} (${R.L[k].pct}%)`);
+  x.font = `700 21px ${BODY}`;
+  const hiLines = wrap('HIGH (20% DV or more): ' + (hiL.join(', ') || 'none'), tableW - 44);
+  const loLines = wrap('LOW (5% DV or less): ' + (loL.join(', ') || 'none'), tableW - 44);
+  const box1H = 96, box2H = 70 + (hiLines.length + loLines.length) * 28;
+  const leftH = tableH + 24 + box1H + 20 + box2H;
+  const bodyH = Math.max(leftH, LH);
+  const H = top + bodyH + 60 + 170 + 110;
+  c.width = W; c.height = H;
+  // background
+  x.fillStyle = '#eef6fc'; x.fillRect(0, 0, W, H);
+  x.fillStyle = '#12263f'; x.fillRect(0, 0, W, 150);
+  const can = await loadImg('data:image/svg+xml;charset=utf-8,' + encodeURIComponent(canSVG(130, 104).replace('<svg', '<svg xmlns="http://www.w3.org/2000/svg"')));
+  if (can) x.drawImage(can, M - 10, 22, 130, 104);
+  x.fillStyle = '#fff'; x.font = `56px ${DISP}`; x.textBaseline = 'alphabetic'; x.fillText('Spill the', M + 140, 96);
+  const sw = x.measureText('Spill the ').width; x.fillStyle = '#f7c531'; x.fillText('Beans', M + 140 + sw, 96);
+  x.fillStyle = '#bfe1f7'; x.font = `700 20px ${BODY}`; x.fillText('NUTRITION FACTS RECIPE CARD', M + 142, 126);
+  x.textAlign = 'right'; x.fillStyle = '#fff'; x.font = `700 22px ${BODY}`;
+  x.fillText(new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' }), W - M, 70);
+  x.fillStyle = '#bfe1f7'; x.font = `400 20px ${BODY}`; x.fillText('Food & Exercise Science', W - M, 102); x.textAlign = 'left';
+  // title
+  x.fillStyle = '#12263f'; x.font = `48px ${DISP}`; x.fillText((S.name || $('#recName').value || 'My Recipe').slice(0, 48), M, 215);
+  x.font = `700 24px ${BODY}`; x.fillStyle = '#3d5370';
+  const meta = `Made by ${S.who || $('#stuName').value || 'a student chef'}  ·  ${R.sv} serving${R.sv === 1 ? '' : 's'}  ·  Serving size ${servingText(labelData())}`;
+  x.fillText(meta, M, 248 - 4 + 0);
+  // table card
+  const ty = top + 20;
+  x.fillStyle = '#fff'; x.strokeStyle = '#12263f'; x.lineWidth = 4; roundRect(x, M, ty, tableW, tableH, 22); x.fill(); x.stroke();
+  x.fillStyle = '#12263f'; x.font = `700 20px ${BODY}`;
+  x.fillText('YOUR INGREDIENT', M + 20, ty + 34); x.fillText('USDA FOOD MATCH', M + colA + 10, ty + 34); x.textAlign = 'right'; x.fillText('GRAMS', M + tableW - 20, ty + 34); x.textAlign = 'left';
+  let yy = ty + 50;
+  ings.forEach((ing, i) => {
+    const hh = rowsH[i];
+    if (i % 2 === 0) { x.fillStyle = '#f1f8fe'; x.fillRect(M + 4, yy, tableW - 8, hh); }
+    x.fillStyle = '#12263f'; x.font = `700 21px ${BODY}`;
+    wrap(ing.raw, colA - 18).forEach((l, j) => x.fillText(l, M + 20, yy + 30 + j * 26));
+    x.font = `400 19px ${BODY}`; x.fillStyle = ing.food ? '#3d5370' : '#c93a3a';
+    wrap(ing.food ? ing.food.name : 'Not matched', colB - 18).forEach((l, j) => x.fillText(l, M + colA + 10, yy + 30 + j * 26));
+    x.textAlign = 'right'; x.fillStyle = '#12263f'; x.font = `700 21px ${BODY}`; const g = SB.gramsOf(ing).g; x.fillText(g ? fmt(g, g < 10 ? 1 : 0) : '0', M + tableW - 20, yy + 30); x.textAlign = 'left';
+    yy += hh;
+  });
+  // serving math box
+  let by = ty + tableH + 24;
+  x.fillStyle = '#12263f'; roundRect(x, M, by, tableW, box1H, 20); x.fill();
+  x.fillStyle = '#f7c531'; x.font = `26px ${DISP}`; x.fillText('Serving math', M + 22, by + 38);
+  x.fillStyle = '#fff'; x.font = `700 22px ${BODY}`;
+  x.fillText(`${R.finalUsed ? 'Finished recipe' : 'All ingredients'}: ${fmt(R.weight)} g  ÷  ${R.sv} serving${R.sv === 1 ? '' : 's'}  =  ${fmt(R.servG, R.servG < 10 ? 1 : 0)} g per serving`, M + 22, by + 74);
+  by += box1H + 20;
+  x.fillStyle = '#fff'; x.strokeStyle = '#12263f'; x.lineWidth = 4; roundRect(x, M, by, tableW, box2H, 20); x.fill(); x.stroke();
+  x.fillStyle = '#12263f'; x.font = `26px ${DISP}`; x.fillText('5/20 Rule check (per serving)', M + 22, by + 40);
+  x.font = `400 21px ${BODY}`; let ly2 = by + 74;
+  hiLines.forEach((l, j) => { x.fillStyle = j === 0 ? '#c25a00' : '#12263f'; x.font = `${j === 0 ? 700 : 400} 21px ${BODY}`; x.fillText(l, M + 22, ly2); ly2 += 28; });
+  loLines.forEach((l, j) => { x.fillStyle = j === 0 ? '#2f77a8' : '#12263f'; x.font = `${j === 0 ? 700 : 400} 21px ${BODY}`; x.fillText(l, M + 22, ly2); ly2 += 28; });
+  // label
+  const lx = W - M - LW, ly = ty;
+  x.fillStyle = 'rgba(18,38,63,.18)'; x.fillRect(lx + 8, ly + 10, LW, LH);
+  x.drawImage(lab.c, lx, ly, LW, LH);
+  // claims
+  let cy = ty + bodyH + 50;
+  x.fillStyle = '#12263f'; x.font = `34px ${DISP}`; x.fillText(`Label claims earned: ${got.length} of ${R.C.length}`, M, cy);
+  cy += 24; let cx = M;
+  x.font = `700 22px ${BODY}`;
+  if (!got.length) { x.fillStyle = '#3d5370'; x.fillText('No claims yet. Remix the recipe to unlock some!', M, cy + 40); }
+  for (const g2 of got) {
+    const t = g2.tiered ? g2.title : g2.name; const w = x.measureText(t).width + 44;
+    if (cx + w > W - M) { cx = M; cy += 62; }
+    x.fillStyle = g2.tier === 2 ? '#f7c531' : '#bfe1f7'; x.strokeStyle = '#12263f'; x.lineWidth = 3; roundRect(x, cx, cy, w, 48, 24); x.fill(); x.stroke();
+    x.fillStyle = '#12263f'; x.fillText(t, cx + 22, cy + 32); cx += w + 14;
+  }
+  // footer
+  x.fillStyle = '#12263f'; x.fillRect(0, H - 90, W, 90);
+  const logo = location.protocol === 'file:' ? null : await loadImg('img/lc-logo.webp');
+  if (logo) { x.fillStyle = '#fff'; roundRect(x, M - 10, H - 78, 92, 66, 12); x.fill(); x.drawImage(logo, M - 2, H - 74, 76, 58); }
+  x.fillStyle = '#fff'; x.font = `700 24px ${BODY}`; x.fillText('Mr. Nicholas Rankin, Little Chute High School', M + 100, H - 38);
+  x.textAlign = 'right'; x.font = `400 18px ${BODY}`; x.fillStyle = '#bfe1f7'; x.fillText('Nutrition data: USDA FoodData Central (SR Legacy and FNDDS)', W - M, H - 38); x.textAlign = 'left';
+  return c;
+}
+
+/* ---------- menu & accessibility ---------- */
+function applySet() {
+  const c = document.documentElement.classList, s = S.set;
+  c.toggle('sz1', s.size === 1); c.toggle('sz2', s.size === 2); ['hc', 'dys', 'cb', 'calm', 'read', 'ruler'].forEach(k => c.toggle(k, !!s[k]));
+  $$('#menu .tog').forEach(b => { const k = b.dataset.k; b.setAttribute('aria-pressed', k === 'size1' ? s.size === 1 : k === 'size2' ? s.size === 2 : !!s[k]); });
+  save();
+}
+function buildMenu() {
+  const T = [['size1', 'Bigger text', 'Makes all words larger'], ['size2', 'Biggest text', 'Largest reading size'], ['hc', 'High contrast', 'Black on white with bold outlines'], ['dys', 'Dyslexia-friendly font', 'Wider letters and more spacing'], ['cb', 'Color-blind friendly colors', 'Swaps green and red for blue and orange'], ['read', 'Read aloud buttons', 'Adds a Listen button to directions and to the Label Detective'], ['ruler', 'Reading guide', 'A highlight bar follows your mouse to help you keep your place'], ['calm', 'Calm mode', 'Turns off motion, confetti, and animations']];
+  $('#menu').innerHTML = `<h2>Menu</h2><div class="mnav"><button class="btn sm" data-go="new">${I.plus}New recipe</button><button class="btn sm white" data-go="top">Back to top</button></div>
+    <h3>Settings</h3>${T.map(t => `<button class="tog" data-k="${t[0]}" aria-pressed="false"><i></i><span><b>${t[1]}</b><small>${t[2]}</small></span></button>`).join('')}
+    <p class="note" style="margin:10px 0">Everything works with a mouse, a touch screen, or the keyboard: press Tab to move and Enter to choose. On the label, each line is a button.</p>
+    <h3>About the food data</h3><div class="about"><p>Foods come from <b>USDA FoodData Central</b>: SR Legacy (7,793 foods) and the Food and Nutrient Database for Dietary Studies, FNDDS (5,400+ foods as people eat them). Nutrients are per 100 g, and cup or spoon weights come from USDA measures.</p><p>Labels follow the FDA rounding rules and the 2020 Daily Values. Added Sugars are estimated from which foods are sweeteners or sweets. Missing USDA values count as 0.</p><p>This is a learning tool, not a label for selling food.</p></div>
+    <button class="btn sm white" id="menuX" style="margin-top:12px">Close menu</button>`;
+  $('#menu').addEventListener('click', e => {
+    const g = e.target.closest('[data-go]');
+    if (g) { toggleMenu(false); if (g.dataset.go === 'new') newRecipe(); else scrollTo({ top: 0, behavior: S.set.calm ? 'auto' : 'smooth' }); return; }
+    if (e.target.id === 'menuX') { toggleMenu(false); return; }
+    const b = e.target.closest('.tog'); if (!b) return;
+    const k = b.dataset.k, s = S.set;
+    if (k === 'size1') s.size = s.size === 1 ? 0 : 1; else if (k === 'size2') s.size = s.size === 2 ? 0 : 2; else s[k] = !s[k];
+    applySet(); renderLabel();
+  });
+  document.addEventListener('click', e => { if ($('#menu').classList.contains('on') && !e.target.closest('#menu') && !e.target.closest('#menuBtn')) toggleMenu(false); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('#menu').classList.contains('on')) toggleMenu(false); });
+}
+function toggleMenu(on) { const p = $('#menu'); on = on ?? !p.classList.contains('on'); p.classList.toggle('on', on); p.setAttribute('aria-hidden', !on); p.inert = !on; $('#menuBtn').setAttribute('aria-expanded', on); if (on) $('button', p).focus(); else $('#menuBtn').focus(); }
+$('#menuBtn').onclick = () => toggleMenu();
+$('#homeBtn').onclick = () => scrollTo({ top: 0, behavior: S.set.calm ? 'auto' : 'smooth' });
+function newRecipe() {
+  S.name = ''; S.text = ''; S.ings = []; S.servings = 1; S.servDesc = ''; S.useFinal = false; S.finalW = ''; S.sel = null; S.claimSeen = {}; S.downloaded = false; openClaim = null;
+  restoreForm(); $('#claimTip').classList.remove('on'); save(); renderAll(); $('#recName').focus(); toast('Fresh start! Paste a new recipe.');
+}
+// read aloud
+function speak(t) { try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t.replace(/\s+/g, ' ')); u.rate = .95; speechSynthesis.speak(u); } catch (e) { toast('Read aloud is not available in this browser.'); } }
+document.addEventListener('click', e => { const b = e.target.closest('.speak'); if (b) speak(b.dataset.say); });
+// reading guide
+document.addEventListener('pointermove', e => { if (S.set.ruler) $('#ruler').style.top = (e.clientY - 20) + 'px'; });
+
+/* ---------- toast & effects ---------- */
+let tt;
+function toast(msg) { const t = $('#toast'); t.innerHTML = `${beanIcon()}<span>${esc(msg)}</span>`; t.classList.add('on'); clearTimeout(tt); tt = setTimeout(() => t.classList.remove('on'), 3600); }
+function beanBurst(from) {
+  if (S.set.calm) return;
+  const r = from.getBoundingClientRect(), tgt = $('#step2').getBoundingClientRect();
+  for (let i = 0; i < 16; i++) {
+    const b = h(`<svg class="flybean" viewBox="-14 -12 28 22">${BEAN(0, 0, 0, i % 2 ? '#b5523b' : '#e2b57c')}</svg>`);
+    const x0 = r.left + r.width / 2 - 11, y0 = r.top + r.height / 2 - 8;
+    const x1 = x0 + (Math.random() - .5) * 420, y1 = Math.min(innerHeight - 30, Math.max(y0 + 120, tgt.top + 40)) + Math.random() * 60;
+    b.style.cssText = `--x0:${x0}px;--y0:${y0}px;--x1:${x1}px;--y1:${y1}px;--r:${(Math.random() * 720 - 360) | 0}deg;animation-delay:${i * 25}ms`;
+    document.body.append(b); setTimeout(() => b.remove(), 1500);
+  }
+  const m = $('.brand .mark'); m.classList.remove('wob'); void m.offsetWidth; m.classList.add('wob');
+}
+function confetti(n = 90) {
+  if (S.set.calm) return;
+  const cv = $('#fx'), ctx = cv.getContext('2d');
+  cv.width = innerWidth; cv.height = innerHeight;
+  const cols = ['#4b9cd3', '#bfe1f7', '#f7c531', '#b5523b', '#e2b57c', '#ffffff'];
+  const P = Array.from({ length: n }, () => ({ x: innerWidth / 2 + (Math.random() - .5) * 200, y: innerHeight * .35, vx: (Math.random() - .5) * 14, vy: -Math.random() * 12 - 4, r: Math.random() * 6.28, vr: (Math.random() - .5) * .3, s: 6 + Math.random() * 7, c: cols[(Math.random() * cols.length) | 0], bean: Math.random() < .35 }));
+  let f = 0;
+  (function step() {
+    ctx.clearRect(0, 0, cv.width, cv.height);
+    for (const p of P) {
+      p.vy += .35; p.x += p.vx; p.y += p.vy; p.r += p.vr; p.vx *= .99;
+      ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.r); ctx.fillStyle = p.c; ctx.strokeStyle = '#12263f'; ctx.lineWidth = 1.5;
+      if (p.bean) { ctx.beginPath(); ctx.ellipse(0, 0, p.s, p.s * .65, 0, 0, 6.29); ctx.fill(); ctx.stroke(); } else ctx.fillRect(-p.s / 2, -p.s / 4, p.s, p.s / 2);
+      ctx.restore();
+    }
+    if (++f < 110) requestAnimationFrame(step); else ctx.clearRect(0, 0, cv.width, cv.height);
+  })();
+}
+
+/* ---------- wire up ---------- */
+$('#goBtn').onclick = spill;
+$('#samples').addEventListener('click', e => { const b = e.target.closest('[data-s]'); if (b) useSample(+b.dataset.s); });
+$('#recText').addEventListener('keydown', e => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) spill(); });
+buildMenu();
+boot();
+loadFonts();
+</script>
+</body>
+</html>
